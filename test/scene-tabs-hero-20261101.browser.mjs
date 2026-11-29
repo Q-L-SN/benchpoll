@@ -122,12 +122,12 @@ for (const engine of ['chromium', 'webkit']) {
         }
     });
 
-    test(`${engine} discussion scene tabs retain selection before a sliding marker is mounted`, async t => {
+    test(`${engine} workspace scene tabs retain selection before a sliding marker is mounted`, async t => {
         const page = await scenePage(t, engine, 390);
         const selection = await page.evaluate(() => {
             const tabs = document.createElement('div'); tabs.className = 'bp-scene-tabs';
             const button = document.createElement('button'); button.className = 'bp-scene-tab';
-            button.setAttribute('aria-selected', 'true'); button.textContent = 'All scenes';
+            button.setAttribute('aria-selected', 'true'); button.textContent = 'General';
             tabs.append(button); document.body.append(tabs);
             return { background: getComputedStyle(button).backgroundColor, marker: getComputedStyle(tabs, '::before').opacity };
         });

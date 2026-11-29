@@ -6,7 +6,6 @@ import { createDiscussionAutoLoader, isDiscussionSentinelNear } from '../public/
 import { createAccountWriteScope, isAccountWriteError } from '../public/js/shared/account-identity.js';
 import { scenePath, parseTopicPath } from '../public/js/shared/topics.js';
 import { readRankingContext } from '../public/js/shared/ranking-url.js';
-import { orderedScenes } from '../public/js/navigation/scenes.js';
 import { profileAvatarURL } from '../public/js/shared/profile-editor.js';
 import { profileURL } from '../public/js/shared/profile-identity.js';
 import { hasAADisplayRestriction, AA_DISPLAY_MESSAGE } from '../public/js/shared/aa-ranking-policy.js';
@@ -154,7 +153,6 @@ function discussionHarness(request = (body => pageData(body, Array.from({ length
         return elements.get(id);
     };
     const sidebar = new Element(), workspace = new Element();
-    $('discussion-sort-toggle').append(new Element('i'), new Element('span'));
     sidebar.parts = { '.bp-brand': $('brand') }; sidebar.append($('brand'));
     $('context-actions').append($('discussion-entry'), $('workspace-refresh'));
     $('benchmark-information').parts = { '.benchmark-information-meta': $('benchmark-meta') };
@@ -176,7 +174,7 @@ function discussionHarness(request = (body => pageData(body, Array.from({ length
             addEventListener(name, callback) { listeners.set(name, callback); }, dispatchEvent() {} },
         CustomEvent: class { constructor(type) { this.type = type; } },
         location: new URL('http://localhost/?categoryID=1'), URL, URLSearchParams, structuredClone, console, AbortController,
-        readDiscussionEntryContext: () => null, readRankingContext, orderedScenes, scenePath, parseTopicPath, pageAccountWriteScope: scope, isAccountWriteError, profileAvatarURL, profileURL,
+        readDiscussionEntryContext: () => null, readRankingContext, scenePath, parseTopicPath, pageAccountWriteScope: scope, isAccountWriteError, profileAvatarURL, profileURL,
         hasAADisplayRestriction, AA_DISPLAY_MESSAGE,
         createDiscussionAutoLoader(options) { autoOptions = options; return auto; },
         createBenchmarkScoresView({ onViewChange }) {
@@ -194,7 +192,6 @@ function discussionHarness(request = (body => pageData(body, Array.from({ length
         },
         buildContributionURL: () => '/contribute/report', relativeDateAge: () => '', loginWithGitHub() {},
         animateContent() {}, mountDisclosureMotion() {}, setDisclosureOpen() {}, mountDisclosureChevron() {}, setDiscussionEntryView() {},
-        mountSegmentedControl: () => ({ refresh() {} }), ResizeObserver: class { observe() {} },
         setVisible(element, visible) { element.hidden = !visible; }
     });
     const code = source.replace(/^import[^\r\n]+\r?\n/gm, '')
@@ -203,11 +200,7 @@ function discussionHarness(request = (body => pageData(body, Array.from({ length
         paging: () => ({ loading, hasMore, retryAppend, feedLoaded }) };`, sandbox);
     return { $, reads, writes, auto, scope, listeners, ...sandbox.ui,
         open(extra = '') { return sandbox.ui.openDiscussion(new URL(`http://localhost/?discussion=1&categoryID=1${extra}`)); },
-        async event(id, type = 'click', value = '') { await $(id).events.get(type)?.({ target: { value }, preventDefault() {} }); await flush(); },
-        async scene(value) {
-            const tab = $('discussion-context').children.find(tab => tab.dataset.sceneId === String(value));
-            assert.ok(tab, 'The selected scene is a real tab'); await tab.events.get('click')(); await flush();
-        },
+        async event(id, type = 'click', value = '') { await $(id).events.get(type)?.({ target: { value }, currentTarget: $(id), preventDefault() {} }); await flush(); },
         async autoCheck() { if (auto.active && autoOptions.canLoad()) await autoOptions.loadMore(); },
         showScores(value) { viewChanged(value); },
         ids() { return $('discussion-feed').children.filter(child => child.id?.startsWith('post-')).map(post => Number(post.id.slice(5))); } };
@@ -218,7 +211,7 @@ test('feed and reply appends are single-flight, use raw offsets, deduplicate and
     const h = discussionHarness((body, count) => count === 2 ? work.promise : pageData(body, Array.from({ length: 20 }, (_, i) => makePost(801 + i))));
     await h.open(); assert.equal(h.auto.active, true);
     const postingSelector = h.$('posting-context').children[0];
-    const filterOption = h.$('discussion-context').children[0];
+    const sort = h.$('discussion-sort-label').textContent;
     const append = h.load(true); const duplicate = h.load(true);
     assert.equal(h.reads.length, 2); assert.equal(h.$('discussion-more').textContent, 'Loading discussions');
     assert.equal(h.$('discussion-more').children[0].children[0].className, 'bp-spinner');
@@ -226,7 +219,7 @@ test('feed and reply appends are single-flight, use raw offsets, deduplicate and
     await Promise.all([append, duplicate]);
     assert.equal(h.ids().length, 21); assert.equal(h.state.offset, 22);
     assert.equal(h.$('posting-context').children[0], postingSelector, 'Appending preserves composer controls and their focus');
-    assert.equal(h.$('discussion-context').children[0], filterOption);
+    assert.equal(h.$('discussion-sort-label').textContent, sort);
     await h.load(true);
     assert.deepEqual(h.reads.map(read => read.body.offset), [0, 20, 22]);
     assert.equal(h.ids().length, 21); assert.equal(h.paging().hasMore, false); assert.equal(h.auto.active, false);
@@ -250,17 +243,19 @@ test('empty pages advertising hasMore stop immediately', async () => {
     assert.equal(h.reads.length, 1); assert.equal(h.$('discussion-more').hidden, true);
 });
 
-for (const action of ['sort', 'scope', 'context', 'open', 'close', 'scores', 'private']) {
+for (const action of ['sort', 'topic scope', 'scene scope', 'context', 'open', 'close', 'scores', 'private']) {
     test(`pending appends cannot mutate feed or busy state after ${action}`, async () => {
         const pending = deferred();
         const h = discussionHarness((body, count) => count === 2 ? pending.promise
             : pageData(body, [makePost(801 + count * 100)], true));
+        if (action === 'scene scope') h.listeners.get('benchpoll:discussion-context')({ detail: { categoryID: 1, contextValues: { scene: '10' } } });
         await h.open('&benchmarkID=101&conditionID=1');
         h.$('discussion-text').value = 'Keep this draft';
         const append = h.load(true);
         if (action === 'sort') await h.event('discussion-sort-toggle');
-        if (action === 'scope') await h.event('discussion-scope-toggle');
-        if (action === 'context') await h.scene(10);
+        if (action === 'topic scope') await h.event('discussion-scope-toggle');
+        if (action === 'scene scope') await h.event('discussion-scene-toggle');
+        if (action === 'context') await h.openDiscussion(new URL('http://localhost/7/2?discussion=1&categoryID=1&benchmarkID=101&conditionID=1'));
         if (action === 'open') await h.open('&threadID=901');
         if (action === 'close') h.closeDiscussion();
         if (action === 'scores') h.showScores(true);
@@ -272,7 +267,7 @@ for (const action of ['sort', 'scope', 'context', 'open', 'close', 'scores', 'pr
         assert.deepEqual(h.ids(), before); assert.equal(h.$('discussion-feed').getAttribute('aria-busy'), 'false');
         assert.equal(h.scope.capture(), '1', 'A stale account cannot poison the write scope');
         assert.equal(h.writes.length, 0);
-        if (['sort', 'scope', 'close', 'scores', 'private'].includes(action)) assert.equal(h.$('discussion-text').value, 'Keep this draft');
+        if (['sort', 'topic scope', 'scene scope', 'close', 'scores', 'private'].includes(action)) assert.equal(h.$('discussion-text').value, 'Keep this draft');
         if (action === 'context') {
             assert.equal(h.$('discussion-text').value, '', 'Another scene cannot inherit this draft');
             await h.open('&benchmarkID=101&conditionID=1'); assert.equal(h.$('discussion-text').value, 'Keep this draft');
@@ -633,14 +628,16 @@ test('a deleted root retains its live replies but has no vote, report or delete 
 });
 
 test('filter replacement failures do not leave entries from the previous filter', async () => {
-    const h = discussionHarness((body, count) => {
-        if (count > 1) throw new Error('Filtered read failed');
+    const h = discussionHarness(body => {
+        if (body.allScenes) throw new Error('Filtered read failed');
         return pageData(body, [makePost(801)], false);
     });
-    await h.open(); await h.scene(10);
+    h.listeners.get('benchpoll:discussion-context')({ detail: { categoryID: 1, contextValues: { scene: '10' } } });
+    await h.open(); await h.event('discussion-scene-toggle');
     assert.deepEqual(h.ids(), []);
     assert.equal(h.state.contextID, null);
     assert.equal(h.state.contextValues.scene, '10');
+    assert.equal(h.$('discussion-scene-label').textContent, 'All scenes');
     assert.equal(h.$('discussion-more').textContent, 'Retry');
     assert.equal(h.auto.active, false);
 });

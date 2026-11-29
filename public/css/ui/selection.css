@@ -36,7 +36,7 @@ body :is([role="option"], .picker-option, .bp-template-choice, .bp-filter-search
 
 body :is(.segmented-button, .bp-mode-option,
     .bp-comparison-mode-switch button, .bp-navigation-views button,
-    .bp-mobile-panels button, .discussion-sort button):focus {
+    .bp-mobile-panels button):focus {
     outline: none;
     box-shadow: none;
     transition-property: background-color, color;
@@ -44,7 +44,7 @@ body :is(.segmented-button, .bp-mode-option,
 
 body :is(.segmented-button, .bp-mode-option,
     .bp-comparison-mode-switch button, .bp-navigation-views button,
-    .bp-mobile-panels button, .discussion-sort button):focus-visible {
+    .bp-mobile-panels button):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -3px;
 }
@@ -61,8 +61,7 @@ body :is(.segmented-button, .bp-mode-option,
         [role="option"], .picker-option,
         .bp-template-choice, .bp-filter-search-result, .segmented-button,
         .bp-mode-option, .bp-comparison-mode-switch button,
-        .bp-navigation-views button, .bp-mobile-panels button,
-        .discussion-sort button):focus-visible {
+        .bp-navigation-views button, .bp-mobile-panels button):focus-visible {
         outline-color: Highlight;
     }
 }

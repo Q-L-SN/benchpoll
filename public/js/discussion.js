@@ -4,14 +4,13 @@ import { loginWithGitHub } from './global.js';
 import { buildContributionURL } from './shared/contribution-navigation.js?v=clean-20260908';
 import { animateContent, mountDisclosureMotion, setDisclosureOpen } from './shared/motion.js?v=workspace-ui-20261008';
 import { readRankingContext } from './shared/ranking-url.js';
-import { orderedScenes } from './navigation/scenes.js';
 import { scenePath, parseTopicPath } from './shared/topics.js';
 import { relativeDateAge } from './shared/relative-date.js';
 import { createBenchmarkScoresView } from './workspace/benchmark-scores.js?v=model-name-translation-20261006';
 import { pageAccountWriteScope, isAccountWriteError } from './shared/account-identity.js';
 import { setDiscussionEntryView, readDiscussionEntryContext } from './workspace/discussion-entry.js';
 import { createDiscussionAutoLoader } from './shared/discussion-auto-load.js';
-import { createAction, mountSegmentedControl } from './shared/ui-components.js';
+import { createAction } from './shared/ui-components.js';
 import { profileAvatarURL } from './shared/profile-editor.js';
 import { profileURL } from './shared/profile-identity.js';
 import { hasAADisplayRestriction, AA_DISPLAY_MESSAGE } from './shared/aa-ranking-policy.js';
@@ -40,32 +39,7 @@ let retryAppend = null;
 let feedLoaded = false;
 let showingScores = false;
 let discussionScenes = [];
-const sceneTabs = $('discussion-context');
-const sceneSegments = mountSegmentedControl(sceneTabs, { presentation: false, previewOnHover: true });
-let sceneTabScope = null;
-function refreshSceneTabs(reveal = false) {
-    sceneSegments.refresh();
-    const selected = sceneTabs.querySelector('[aria-selected="true"]');
-    if (reveal && selected && sceneTabs.clientWidth) {
-        const left = selected.offsetLeft - 16, right = selected.offsetLeft + selected.offsetWidth + 16;
-        sceneTabs.scrollTo({ left: Math.max(0, left < sceneTabs.scrollLeft ? left : right > sceneTabs.scrollLeft + sceneTabs.clientWidth
-            ? right - sceneTabs.clientWidth : sceneTabs.scrollLeft), behavior: 'instant' });
-    }
-    const end = sceneTabs.scrollWidth - sceneTabs.clientWidth;
-    sceneTabs.classList.toggle('has-overflow-start', sceneTabs.scrollLeft > 1);
-    sceneTabs.classList.toggle('has-overflow-end', end > 1 && sceneTabs.scrollLeft < end - 1);
-}
-sceneTabs.addEventListener('scroll', () => refreshSceneTabs(), { passive: true });
-new ResizeObserver(() => refreshSceneTabs(true)).observe(sceneTabs);
-function renderSceneScope() {
-    const all = $('discussion-all-scenes');
-    all.setAttribute('aria-pressed', String(state.allScenes));
-    all.setAttribute('aria-label', state.allScenes ? 'Return to selected scene' : 'Show all scenes');
-    all.dataset.tooltip = state.allScenes ? 'Showing all scenes · click to return to the selected scene' : 'Show all scenes';
-    sceneTabs.classList.toggle('is-all-scenes', state.allScenes);
-    sceneTabs.setAttribute('aria-disabled', String(state.allScenes));
-    sceneTabs.querySelectorAll('button').forEach(button => { button.disabled = state.allScenes; });
-}
+let sceneCatalogCategoryID = null;
 const text = $('discussion-text');
 const panel = $('discussion-panel');
 mountDisclosureMotion(panel, '#benchmark-information-differences');
@@ -194,7 +168,7 @@ async function openDiscussion(url, trigger = null, { allCategories = false, navi
     informationOnly = workspaceContext?.isPrivate === true;
     state.categoryID = query.has('categoryID') ? Number(query.get('categoryID')) : workspaceContext?.categoryID ?? null;
     const address = parseTopicPath(url.pathname);
-    const knownScenes = [...(Number(sceneTabScope) === Number(state.categoryID) ? discussionScenes : []),
+    const knownScenes = [...(sceneCatalogCategoryID === state.categoryID ? discussionScenes : []),
         ...(Number(workspaceContext?.categoryID) === Number(state.categoryID) ? workspaceContext?.scenes ?? [] : [])];
     const namedScene = address?.sceneNumber == null ? null
         : knownScenes.find(scene => Number(scene.sceneNumber) === address.sceneNumber);
@@ -266,6 +240,7 @@ function activateMobileDiscussion() {
         && JSON.stringify(state.contextValues) === JSON.stringify(workspaceContext.contextValues);
     if (hasMobileView && sameContext) {
         for (const key of ['benchmarkID', 'conditionID', 'threadID']) if (state[key] !== null) url.searchParams.set(key, String(state[key]));
+        if (state.allScenes) url.searchParams.set('allScenes', '1');
     }
     void openDiscussion(url, null, { navigate: false, allCategories: hasMobileView && sameContext && state.allCategories });
 }
@@ -405,15 +380,15 @@ function contextLabel(values) {
     if (values.scene) return discussionScenes.find(scene => Number(scene.ID) === Number(values.scene))?.name ?? `Scene ${values.scene}`;
     return Object.values(values).filter(Boolean).join(' / ');
 }
-function discussionURL(extra = {}) {
-    const scene = discussionScenes.find(item => String(item.ID) === state.contextValues.scene);
+function discussionURL(extra = {}, values = state.contextValues) {
+    const scene = discussionScenes.find(item => String(item.ID) === values.scene);
     const url = new URL(scene?.url ?? location.pathname, location.origin);
     const sceneURL = scene && scenePath(url.pathname, scene);
     if (sceneURL) url.pathname = sceneURL;
     url.searchParams.set('discussion', '1');
     if (state.allScenes) url.searchParams.set('allScenes', '1');
     if (state.categoryID) url.searchParams.set('categoryID', state.categoryID);
-    Object.entries(state.contextValues).forEach(([key, value]) => { if (key !== 'scene') url.searchParams.set(`context_${key}`, value); });
+    Object.entries(values).forEach(([key, value]) => { if (key !== 'scene') url.searchParams.set(`context_${key}`, value); });
     Object.entries(extra).forEach(([key, value]) => { if (value != null) url.searchParams.set(key, value); });
     return url.pathname + url.search;
 }
@@ -542,6 +517,14 @@ function renderPost(post, isRoot = false) {
     article.append(meta, node('p', 'discussion-post-body', post.isDeleted ? 'This message was deleted by its author.' : post.text), mentions, actions);
     return article;
 }
+function renderSceneScope() {
+    const toggle = $('discussion-scene-toggle');
+    toggle.hidden = informationOnly || Boolean(state.threadID) || state.allCategories
+        || sceneCatalogCategoryID !== state.categoryID || !discussionScenes.length || !state.contextValues.scene;
+    toggle.setAttribute('aria-pressed', String(state.allScenes));
+    toggle.dataset.tooltip = state.allScenes ? 'Show discussions in this scene' : 'Show discussions across all scenes in this topic';
+    $('discussion-scene-label').textContent = state.allScenes ? 'All scenes' : 'This scene';
+}
 function renderDiscussionScope() {
     const toggle = $('discussion-scope-toggle');
     toggle.hidden = !state.benchmarkID || Boolean(state.threadID) || informationOnly;
@@ -550,10 +533,12 @@ function renderDiscussionScope() {
     $('discussion-scope-label').textContent = state.allCategories ? 'All topics' : 'This topic';
     $('benchmark-discussion-heading').textContent = state.allCategories
         ? 'Discussion about this benchmark across all topics' : 'Discussion about this benchmark in this topic';
+    renderSceneScope();
 }
 function renderContext(data, requestedContextValues) {
-    discussionScenes = orderedScenes(data.context.scenes ?? []);
     state.categoryID = Number(data.context.categoryID);
+    discussionScenes = data.context.scenes ?? [];
+    sceneCatalogCategoryID = state.categoryID;
     if (JSON.stringify(state.contextValues) === JSON.stringify(requestedContextValues)) {
         state.contextValues = { ...(data.root?.contextValues ?? data.context.contextValues) };
     }
@@ -564,43 +549,10 @@ function renderContext(data, requestedContextValues) {
         $('posting-context').textContent = contextLabel(data.root.contextValues);
     } else $('posting-context').textContent = contextLabel(state.contextValues);
     panel.dataset.view = state.threadID ? 'thread' : 'feed';
-    const filter = $('discussion-context');
-    const focusedScene = filter.contains(document.activeElement) ? document.activeElement.dataset.sceneId : null;
-    const scrollLeft = filter.scrollLeft;
-    const oldTabs = new Map([...filter.children].map(button => [button.dataset.sceneId, button]));
-    if (sceneTabScope !== state.categoryID) { delete filter.dataset.uiReady; delete filter.dataset.sceneAnimated; }
-    sceneTabScope = state.categoryID;
-    const tabs = discussionScenes.map(scene => {
-        let button = oldTabs.get(String(scene.ID));
-        if (!button) {
-            button = node('button', 'bp-scene-tab'); button.type = 'button';
-            button.append(node('span', '', scene.name));
-            button.addEventListener('click', () => {
-                if (state.allScenes || String(scene.ID) === state.contextValues.scene) return;
-                saveDraft(); viewSequence++; state.contextID = null; state.contextValues = { scene: String(scene.ID) };
-                filter.dataset.sceneAnimated = 'true';
-                for (const tab of filter.children) tab.setAttribute('aria-selected', String(tab === button));
-                refreshSceneTabs(true);
-                restoreDraft(); void load();
-            });
-        }
-        button.firstChild.textContent = scene.name;
-        button.dataset.sceneId = String(scene.ID); button.setAttribute('role', 'tab');
-        button.setAttribute('aria-controls', 'discussion-feed');
-        button.setAttribute('aria-selected', String(Number(state.contextValues.scene) === Number(scene.ID)));
-        button.tabIndex = String(scene.ID) === (focusedScene ?? state.contextValues.scene) ? 0 : -1;
-        return button;
-    });
-    for (const button of oldTabs.values()) if (!tabs.includes(button)) button.remove();
-    tabs.forEach((button, index) => { if (filter.children[index] !== button) filter.insertBefore(button, filter.children[index] ?? null); });
-    filter.scrollLeft = scrollLeft;
-    if (focusedScene) filter.querySelector(`[data-scene-id="${focusedScene}"]`)?.focus({ preventScroll: true });
-    $('context-filter-label').hidden = Boolean(state.threadID || state.allCategories || !discussionScenes.length);
-    renderSceneScope(); refreshSceneTabs(true);
-    document.querySelector('.discussion-sort').hidden = Boolean(state.threadID);
     renderDiscussionScope();
     $('all-threads').hidden = !state.threadID;
-    $('all-threads').href = discussionURL();
+    const feedValues = Number(workspaceContext?.categoryID) === state.categoryID ? workspaceContext.contextValues : state.contextValues;
+    $('all-threads').href = discussionURL({}, feedValues);
     $('composer-title').textContent = state.threadID ? 'Write a reply' : 'Write a message';
     $('post-discussion').textContent = state.authenticated ? (state.threadID ? 'Post reply' : 'Post message') : 'Sign in to participate';
 }
@@ -806,9 +758,8 @@ function renderSortToggle() {
     toggle.dataset.sort = state.sort;
     toggle.setAttribute('aria-pressed', String(newest));
     toggle.setAttribute('aria-label', newest ? 'Show hot discussions' : 'Show newest discussions');
-    toggle.dataset.tooltip = newest ? 'Showing newest discussions · switch to hot' : 'Showing hot discussions · switch to newest';
-    toggle.querySelector('i').className = `fa-solid fa-${newest ? 'clock' : 'fire'}`;
-    toggle.querySelector('span').textContent = newest ? 'Newest' : 'Hot';
+    toggle.dataset.tooltip = newest ? 'Show discussions by popularity' : 'Show newest discussions first';
+    $('discussion-sort-label').textContent = newest ? 'By time' : 'By popularity';
 }
 renderSortToggle();
 $('discussion-sort-toggle').addEventListener('click', () => {
@@ -817,18 +768,8 @@ $('discussion-sort-toggle').addEventListener('click', () => {
     renderSortToggle();
     load();
 });
-$('discussion-context').addEventListener('keydown', event => {
-    if (state.allScenes) return;
-    const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]')], index = tabs.indexOf(event.target);
-    if (index < 0) return;
-    const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft'
-        ? (index - 1 + tabs.length) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
-    if (next === null) return;
-    event.preventDefault(); tabs.forEach((tab, i) => { tab.tabIndex = i === next ? 0 : -1; });
-    tabs[next].focus({ preventScroll: true }); tabs[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-});
-$('discussion-all-scenes').addEventListener('click', () => {
-    if (state.threadID || !discussionScenes.length) return;
+$('discussion-scene-toggle').addEventListener('click', event => {
+    if (event.currentTarget.hidden) return;
     state.allScenes = !state.allScenes; state.contextID = null; viewSequence++;
     renderSceneScope();
     if (new URL(location.href).searchParams.has('discussion')) {
@@ -844,7 +785,6 @@ $('discussion-scope-toggle').addEventListener('click', () => {
     state.allCategories = !state.allCategories;
     state.contextID = null;
     renderDiscussionScope();
-    $('context-filter-label').hidden = state.allCategories || $('posting-context').hidden;
     load();
 });
 $('discussion-more').addEventListener('click', () => {

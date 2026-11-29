@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { startTopicsPreview } from '../scripts/frontend/topics-home-fixtures.mjs';
@@ -221,6 +221,104 @@ if (!process.env.BP_HOME_ONLY) for (const engine of engines) for (const width of
         await page.locator('#discussion-sort-toggle').click();
         assert.equal(await page.locator('#discussion-sort-toggle').getAttribute('aria-label'), 'Show newest discussions');
         await page.screenshot({ path: resolve(output, `discussion-${engine.name()}-${width}.png`) });
+    });
+}
+
+if (!process.env.BP_HOME_ONLY) for (const [engine, width] of [[chromium, 1440], [webkit, 320]]) {
+    test(`${engine.name()} discussion text filters share one row and preserve the workspace scene at ${width}`, async t => {
+        const scenes = [{ ID: 101, sceneNumber: 1, name: 'General', isDefault: true, url: '/1/1' },
+            { ID: 102, sceneNumber: 2, name: 'Vector images', isDefault: false, url: '/1/2' }];
+        const app = await startPreview({ topics: [{ ID: 1, publicID: 1, name: 'Image generation', path: '1', scenes }],
+            transformWorkspace(data, body) {
+                const scene = scenes.find(item => item.ID === Number(body.contextValues?.scene)) ?? scenes[0];
+                Object.assign(data.context, { ID: scene.ID, sceneID: scene.ID, sceneName: scene.name, scenes,
+                    defaultContextID: 101, rootContextID: 101, contextValues: { scene: String(scene.ID) }, url: scene.url });
+            } });
+        t.after(() => app.close());
+        const browser = await engine.launch(launchOptions(engine));
+        const page = await browser.newPage({ viewport: { width, height: 900 }, isMobile: width < 760,
+            hasTouch: width < 760, reducedMotion: 'reduce' });
+        const errors = []; page.on('pageerror', error => errors.push(error.message));
+        t.after(async () => { await browser.close(); assert.deepEqual(errors, []); });
+        const posts = scenes.toReversed().map((scene, index) => ({ ID: 801 + index, parentID: null, categoryID: 1,
+            categoryName: 'Image generation', contextValues: { scene: String(scene.ID) }, text: `Discussion in ${scene.name}`,
+            authorName: 'Community member', createdAt: '2026-11-01T00:00:00Z', replyCount: 0,
+            upvotes: 1, downvotes: 0, myVote: 0, mentions: [], isOwn: false, isDeleted: false }));
+        await page.route('**/api/get_discussion', async route => {
+            const body = route.request().postDataJSON(), response = await route.fetch();
+            const root = posts.find(post => post.ID === body.threadID) ?? null;
+            const feed = root ? [] : posts.filter(post => body.allScenes || body.allCategories || post.contextValues.scene === body.contextValues.scene);
+            await route.fulfill({ response, json: { ...await response.json(), root, total: feed.length,
+                posts: body.sort === 'new' ? feed.toReversed() : feed } });
+        });
+        if (process.env.BP_TEST_BUILT === '1') await page.route(url => url.origin === app.url && /^\/1\/\d$/.test(url.pathname),
+            async route => route.fulfill({ contentType: 'text/html', body: await readFile(new URL('../private/home-built.html', import.meta.url), 'utf8') }));
+        await page.goto(app.url + '/1/2?discussion=1&categoryID=1&benchmarkID=101&conditionID=1');
+        const topic = page.locator('#discussion-scope-toggle'), scene = page.locator('#discussion-scene-toggle');
+        const sort = page.locator('#discussion-sort-toggle'), composer = page.locator('#discussion-text');
+        const feedNames = () => page.locator('#discussion-feed .discussion-post-body').allTextContents();
+        const lastRead = () => app.state.requests.filter(request => request.path === '/api/get_discussion').at(-1).body;
+        const selectFilter = async button => {
+            await button.click();
+            await page.waitForSelector('#discussion-feed[aria-busy="false"]');
+        };
+        await scene.waitFor();
+        assert.equal(await page.locator('#posting-context').textContent(), 'Vector images');
+        assert.equal(await page.locator('#scene-tab-102').getAttribute('aria-selected'), 'true');
+        assert.equal(await page.locator('#discussion-panel .bp-scene-tabs, #discussion-sort-toggle i').count(), 0);
+        assert.deepEqual(await feedNames(), ['Discussion in Vector images']);
+        const row = await page.locator('.discussion-filterbar').evaluate(bar => {
+            const cells = [...bar.children].map(button => {
+                const bounds = button.getBoundingClientRect(), label = button.querySelector('span');
+                const range = document.createRange(); range.selectNodeContents(label);
+                return { text: label.textContent, y: bounds.top + bounds.height / 2, lines: range.getClientRects().length,
+                    left: bounds.left, right: bounds.right };
+            });
+            return { cells, right: bar.getBoundingClientRect().right };
+        });
+        assert.deepEqual(row.cells.map(cell => cell.text), ['This topic', 'This scene', 'By popularity']);
+        assert.ok(row.cells.every((cell, index) => cell.lines === 1 && Math.abs(cell.y - row.cells[0].y) < 1
+            && cell.left >= (row.cells[index - 1]?.right ?? 0) && cell.right <= row.right + 1), JSON.stringify(row));
+
+        await composer.fill('Vector-only draft');
+        await selectFilter(scene);
+        assert.equal(await scene.innerText(), 'All scenes');
+        assert.equal(await scene.getAttribute('aria-pressed'), 'true');
+        assert.equal(lastRead().allScenes, true);
+        assert.deepEqual(lastRead().contextValues, { scene: '102' });
+        assert.equal(new URL(page.url()).searchParams.get('allScenes'), '1');
+        assert.deepEqual(await feedNames(), ['Discussion in Vector images', 'Discussion in General']);
+        await selectFilter(sort);
+        assert.equal(await sort.innerText(), 'By time');
+        assert.equal(lastRead().sort, 'new');
+        assert.deepEqual(await feedNames(), ['Discussion in General', 'Discussion in Vector images']);
+        await selectFilter(topic);
+        assert.equal(await scene.isVisible(), false);
+        assert.equal(lastRead().allCategories, true);
+        await selectFilter(topic);
+        assert.equal(await scene.innerText(), 'All scenes');
+        if (width < 760) {
+            await page.locator('[data-mobile-panel="mix"]').click();
+            await page.waitForSelector('#discussion-panel[inert]', { state: 'attached' });
+            await page.locator('[data-mobile-panel="discussion"]').click();
+            await scene.waitFor();
+        }
+        assert.equal(await composer.inputValue(), 'Vector-only draft');
+        assert.equal(await page.locator('#posting-context').textContent(), 'Vector images');
+        assert.equal(lastRead().allScenes, true);
+        await composer.fill('');
+
+        await page.locator('#post-802').getByRole('link', { name: 'Link to this message', exact: true }).click();
+        await page.locator('#thread-root #post-802').waitFor();
+        assert.equal(await page.locator('.discussion-filterbar').isVisible(), false);
+        await page.locator('#all-threads').click();
+        await scene.waitFor();
+        assert.equal(await scene.innerText(), 'All scenes');
+        await selectFilter(scene);
+        assert.equal(await scene.innerText(), 'This scene');
+        assert.equal(lastRead().allScenes, false);
+        assert.deepEqual(lastRead().contextValues, { scene: '102' });
+        assert.deepEqual(await feedNames(), ['Discussion in Vector images']);
     });
 }
 

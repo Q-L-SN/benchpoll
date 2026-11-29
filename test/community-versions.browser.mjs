@@ -21,12 +21,6 @@ for (const [engine, width] of built ? [[chromium, 390]] : [[chromium, 1440], [ch
         const page = await context.newPage(); page.setDefaultTimeout(12000);
         page.on('pageerror', error => errors.push(error.message));
         await page.addInitScript(() => localStorage.setItem('benchpoll:config-sidebar-collapsed', 'true'));
-        await page.route('**/api/get_discussion', async route => {
-            const response = await route.fetch(); const data = await response.json();
-            data.context.scenes = [{ ID: 1, name: 'General', slug: 'general', position: 0, isDefault: true },
-                { ID: 2, name: 'Research', slug: 'research', position: 1, isDefault: false }];
-            await route.fulfill({ response, json: data });
-        });
         if (built) await page.route(fixture.url + '/1', async route => route.fulfill({ contentType: 'text/html',
             body: await readFile('private/home-built.html', 'utf8') }));
         await page.goto(fixture.url + '/1');
@@ -99,8 +93,8 @@ for (const [engine, width] of built ? [[chromium, 390]] : [[chromium, 1440], [ch
             assert.equal(await page.locator('#discussion-panel').evaluate(node => node.parentElement.id), 'workspace-discussion-page');
             assert.equal(await page.locator('.bp-workspace').evaluate(node => node.inert), false);
             assert.equal(await page.locator('.bp-breadcrumb-current').isVisible(), true);
-            assert.equal(await page.locator('#discussion-context .bp-scene-default').count(), 0);
-            assert.equal(await page.locator('#discussion-context .bp-scene-tab').first().textContent(), 'General');
+            assert.equal(await page.locator('#discussion-scene-toggle').isVisible(), false);
+            assert.equal(await page.locator('#discussion-sort-toggle').innerText(), 'By popularity');
             const composer = page.locator('#discussion-panel:not([inert]) #discussion-text');
             await composer.click();
             const draft = 'A draft that survives swiping between pages.';

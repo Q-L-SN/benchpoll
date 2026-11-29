@@ -5,7 +5,6 @@ import vm from 'node:vm';
 import { categoryDiscussionURL, createDiscussionEntry, setDiscussionEntryView } from '../public/js/workspace/discussion-entry.js';
 import { scenePath, parseTopicPath } from '../public/js/shared/topics.js';
 import { readRankingContext } from '../public/js/shared/ranking-url.js';
-import { orderedScenes } from '../public/js/navigation/scenes.js';
 import { createDiscussionAutoLoader } from '../public/js/shared/discussion-auto-load.js';
 import { profileAvatarURL } from '../public/js/shared/profile-editor.js';
 import { profileURL } from '../public/js/shared/profile-identity.js';
@@ -77,7 +76,6 @@ function harness({ mobile = false, resolveRequest, sceneOptions = scenes } = {})
     $('context-actions').append($('discussion-entry'), $('workspace-refresh'));
     $('benchmark-information').parts = { '.benchmark-information-meta': $('benchmark-meta') };
     for (const id of ['benchmark-scores-view', 'benchmark-information', 'benchmark-discussion-heading']) $(id).hidden = true;
-    $('discussion-sort-toggle').append(new Element('i'), new Element('span'));
     const scope = createAccountWriteScope();
     const context = vm.createContext({
         document: { getElementById: $, body, documentElement: { lang: 'en' }, createElement: tag => new Element(tag), createTextNode: value => ({ textContent: value }),
@@ -92,7 +90,7 @@ function harness({ mobile = false, resolveRequest, sceneOptions = scenes } = {})
             Option: class extends Element { constructor(text, value) { super(); this.textContent = text; this.value = value; } },
             addEventListener(name, callback) { listeners.set(name, callback); } },
         location: new URL('http://localhost/7/1'), URL, URLSearchParams, structuredClone, console, AbortController,
-        setDiscussionEntryView, readDiscussionEntryContext: () => null, readRankingContext, orderedScenes, scenePath, parseTopicPath, createDiscussionAutoLoader, profileAvatarURL, profileURL,
+        setDiscussionEntryView, readDiscussionEntryContext: () => null, readRankingContext, scenePath, parseTopicPath, createDiscussionAutoLoader, profileAvatarURL, profileURL,
         hasAADisplayRestriction, AA_DISPLAY_MESSAGE,
         createAction({ label, href, className = '', iconOnly }) {
             const element = new Element(); element.className = className;
@@ -121,7 +119,6 @@ function harness({ mobile = false, resolveRequest, sceneOptions = scenes } = {})
         createBenchmarkScoresView: ({ onViewChange }) => ({ reset() { onViewChange(false); }, open() { onViewChange(true); } }),
         pageAccountWriteScope: scope, isAccountWriteError: error => { errors.push(error); return isAccountWriteError(error); }, buildContributionURL: () => '/contribute',
         animateContent() {}, mountDisclosureMotion() {}, setDisclosureOpen() {}, mountDisclosureChevron() {},
-        mountSegmentedControl: () => ({ refresh() {} }), ResizeObserver: class { observe() {} },
         setVisible(element, visible) { element.hidden = !visible; }, relativeDateAge: () => '', loginWithGitHub() {}
     });
     const code = source.replace(/^import[^\r\n]+\r?\n/gm, '')
@@ -133,10 +130,11 @@ function harness({ mobile = false, resolveRequest, sceneOptions = scenes } = {})
         assert.equal($('discussion-error').hidden, true, errors.at(-1)?.stack ?? $('discussion-error').textContent);
     };
     return { $, requests, media, listeners, scope, ...context.ui, open,
-        async click(id) { await $(id).events.get('click')?.(); await flush(); },
-        async scene(value) {
-            const tab = $('discussion-context').children.find(tab => tab.dataset.sceneId === String(value));
-            assert.ok(tab, 'The scene must exist as an actual tab'); await tab.events.get('click')(); await flush();
+        async click(id) { await $(id).events.get('click')?.({ currentTarget: $(id) }); await flush(); },
+        async workspaceScene(value) {
+            context.location.pathname = sceneOptions.find(scene => scene.ID === value).url;
+            listeners.get('benchpoll:discussion-context')({ detail: { categoryID: 7, contextValues: { scene: String(value) }, isPrivate: false } });
+            await flush();
         },
         async updateContext(detail) { listeners.get('benchpoll:discussion-context')({ detail }); await flush(); } };
 }
@@ -178,8 +176,11 @@ for (const { label, categoryPath, metadata, expected } of [
 
 test('scope toggle preserves benchmark, version, category, posting options and draft', async () => {
     const h = harness(); await h.open();
-    await h.scene(71);
+    await h.workspaceScene(71);
+    const benchmarkReads = () => h.requests.filter(request => request.path === '/api/get_benchmark_information').length;
+    const before = benchmarkReads();
     h.$('discussion-text').value = 'Keep this benchmark draft';
+    await h.click('discussion-scene-toggle');
     assert.deepEqual({ ...h.state.contextValues }, { scene: '71' });
     for (const allCategories of [true, false, true, false]) {
         await h.click('discussion-scope-toggle');
@@ -193,10 +194,11 @@ test('scope toggle preserves benchmark, version, category, posting options and d
         assert.equal(h.$('benchmark-discussion-heading').textContent, allCategories
             ? 'Discussion about this benchmark across all topics' : 'Discussion about this benchmark in this topic');
         assert.equal(h.$('discussion-scope-toggle').getAttribute('aria-pressed'), String(allCategories));
-        assert.equal(h.$('context-filter-label').hidden, allCategories);
+        assert.equal(h.$('discussion-scene-toggle').hidden, allCategories);
+        assert.equal(h.$('discussion-scene-label').textContent, 'All scenes');
         const request = h.requests.at(-1);
         assert.equal(request.body.allCategories, allCategories); assert.equal(request.body.conditionID, 901);
-        assert.equal(h.requests.filter(request => request.path === '/api/get_benchmark_information').length, 1);
+        assert.equal(benchmarkReads(), before);
     }
 });
 
@@ -247,34 +249,41 @@ test('scope control is absent from ordinary discussion, threads and private info
     const h = harness(); await h.openDiscussion(new URL('http://localhost/?discussion=1&categoryID=7'));
     assert.equal(h.$('discussion-scope-toggle').hidden, true);
     await h.open('&threadID=803'); assert.equal(h.$('discussion-scope-toggle').hidden, true);
+    assert.equal(h.$('discussion-scene-toggle').hidden, true);
     await h.updateContext({ categoryID: 7, contextValues: {}, isPrivate: true });
     await h.open(); assert.equal(h.$('discussion-scope-toggle').hidden, true);
+    assert.equal(h.$('discussion-scene-toggle').hidden, true);
     assert.equal(h.$('benchmark-discussion-view').hidden, true);
     assert.equal(h.$('discussion-composer').hidden, true);
     assert.equal(h.$('discussion-entry').parentElement, h.$('context-actions'));
 });
 
-test('scene changes isolate drafts and scope changes preserve the selected scene', async () => {
+test('workspace scene changes isolate drafts and the all-scenes filter preserves posting context', async () => {
     const h = harness(); await h.open();
     h.$('discussion-text').value = 'Standard draft';
-    await h.scene(71);
+    await h.workspaceScene(71);
     assert.deepEqual({ ...h.state.contextValues }, { scene: '71' });
     assert.equal(h.$('discussion-text').value, '');
     h.$('discussion-text').value = 'Extended draft';
-    await h.click('discussion-scope-toggle');
-    assert.equal(h.$('discussion-text').value, 'Extended draft');
-    assert.deepEqual({ ...h.state.contextValues }, { scene: '71' });
-    await h.click('discussion-scope-toggle');
-    await h.scene(70);
+    for (const allScenes of [true, false]) {
+        await h.click('discussion-scene-toggle');
+        const request = h.requests.at(-1).body;
+        assert.equal(request.allScenes, allScenes);
+        assert.deepEqual(request.contextValues, { scene: '71' });
+        assert.equal(h.$('discussion-scene-toggle').getAttribute('aria-pressed'), String(allScenes));
+        assert.equal(h.$('discussion-scene-label').textContent, allScenes ? 'All scenes' : 'This scene');
+        assert.equal(h.$('discussion-text').value, 'Extended draft');
+    }
+    await h.workspaceScene(70);
     assert.equal(h.$('discussion-text').value, 'Standard draft');
     assert.equal(h.$('posting-context').children.length, 0, 'No combinatorial template controls remain');
 });
 
 test('scene filter remains hidden without scenes in either scope', async () => {
     const h = harness({ sceneOptions: [] }); await h.openDiscussion(new URL('http://localhost/?discussion=1&categoryID=7&benchmarkID=101'));
-    assert.equal(h.$('context-filter-label').hidden, true);
+    assert.equal(h.$('discussion-scene-toggle').hidden, true);
     await h.click('discussion-scope-toggle'); await h.click('discussion-scope-toggle');
-    assert.equal(h.$('context-filter-label').hidden, true);
+    assert.equal(h.$('discussion-scene-toggle').hidden, true);
 });
 
 test('scope changes leave benchmark information visible when a feed read fails', async () => {
@@ -377,12 +386,15 @@ test('an obsolete category summary cannot replace the current category count or 
     assert.equal(new URL(entry.href, 'http://localhost').searchParams.get('context_budget'), 'extended');
 });
 
-test('panel DOM exposes one accessible button instead of checkbox and clear action', async () => {
+test('discussion filters share a text-button row with accessible state', async () => {
     const html = await read('private/home.html'), css = await read('public/css/discussion.css');
-    assert.doesNotMatch(html, /id="(?:discussion-all-categories|scope-filter-label|clear-benchmark)"/);
-    assert.match(html, /<button id="discussion-scope-toggle"[^>]+aria-label="Include all categories"[^>]+aria-pressed="false"[^>]+aria-controls="discussion-feed"/);
+    const row = html.match(/<div class="discussion-filterbar"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(row);
+    assert.equal((row.match(/<button[^>]+aria-pressed="false"[^>]+aria-controls="discussion-feed"/g) ?? []).length, 3);
+    assert.match(row, /id="discussion-scene-label">This scene</);
+    assert.match(row, /id="discussion-sort-label">By popularity</);
+    assert.doesNotMatch(row, /bp-scene-tab|fa-fire|fa-clock/);
     assert.doesNotMatch(html, /id="discussion-category-entry-slot"/);
-    assert.match(css, /button\.discussion-scope-toggle[^\n]+border: 0; background: none/);
-    assert.match(css, /button\.discussion-scope-toggle:hover[^\n]+background: none; color: var\(--bp-accent\)/);
-    assert.doesNotMatch(css, /discussion-scope-toggle[^\n]+(?:border-(?:left|right|top|bottom)|box-shadow)/);
+    assert.match(css, /\.discussion-filter-toggle \{[^}]+border: 0; background: none/);
+    assert.match(css, /\.discussion-filter-toggle:hover[^\n]+background: none; color: var\(--bp-accent\)/);
 });

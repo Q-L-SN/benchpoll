@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="/css/ui/fallback-picker.css?v=fallback-controls-20261009">
     <link rel="stylesheet" href="/css/ui/contribution-layouts.css?v=style-previews-20261006">
     <link rel="stylesheet" href="/css/ui/evidence.css?v=fallback-controls-20261009">
-    <link rel="stylesheet" href="/css/discussion.css?v=discussion-replies-20261016">
+    <link rel="stylesheet" href="/css/discussion.css?v=discussion-filters-20261129">
     <link rel="stylesheet" href="/css/workspace-layout.css?v=context-headlines-20261007">
     <link rel="stylesheet" href="/css/ui/search-presentation.css">
     <!-- Exact dependency URLs avoid delaying discovery until their parent modules arrive. -->
@@ -55,7 +55,7 @@
     <link rel="modulepreload" href="/js/workspace/contracts.js?v=fallback-discovery-20261005">
     <link rel="modulepreload" href="/js/workspace/comparison-settings.js?v=comparison-experiment-20261007">
     <link rel="modulepreload" href="/js/navigation/preferences.js">
-    <script src="/js/discussion.js?v=discussion-replies-20261016" type="module"></script>
+    <script src="/js/discussion.js?v=discussion-filters-20261129" type="module"></script>
     <script src="/js/home.js?v=comparison-experiment-20261007" type="module"></script>
     <script src="/js/home-workspace.js?v=fallback-controls-20261009" type="module"></script>
     <link rel="stylesheet" href="/css/model-comparison.css?v=help-popovers-20261008">
@@ -490,10 +490,10 @@
                         <h3 class="discussion-thread-label">Original message</h3>
                         <div id="thread-root"></div>
                     </section>
-                    <div class="discussion-filterbar">
-                        <button id="discussion-sort-toggle" class="discussion-sort bp-quiet-action" type="button" aria-label="Show newest discussions" data-tooltip="Showing hot discussions · switch to newest" aria-controls="discussion-feed"><i class="fa-solid fa-fire" aria-hidden="true"></i><span class="sr-only">Hot</span></button>
-                        <button id="discussion-scope-toggle" class="discussion-scope-toggle" type="button" aria-label="Include all categories" aria-pressed="false" aria-controls="discussion-feed" hidden><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i><span id="discussion-scope-label">This category</span></button>
-                        <div id="context-filter-label" hidden><button id="discussion-all-scenes" class="bp-quiet-action" type="button" aria-label="Show all scenes" data-tooltip="Show all scenes" aria-pressed="false" aria-controls="discussion-feed">All</button><div id="discussion-context" class="bp-scene-tabs" role="tablist" aria-label="Discussion scenes"></div></div>
+                    <div class="discussion-filterbar" role="group" aria-label="Discussion filters">
+                        <button id="discussion-scope-toggle" class="discussion-filter-toggle" type="button" aria-label="Include all topics" aria-pressed="false" aria-controls="discussion-feed" hidden><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i><span id="discussion-scope-label">This topic</span></button>
+                        <button id="discussion-scene-toggle" class="discussion-filter-toggle" type="button" aria-label="Include all scenes" aria-pressed="false" aria-controls="discussion-feed" hidden><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i><span id="discussion-scene-label">This scene</span></button>
+                        <button id="discussion-sort-toggle" class="discussion-filter-toggle" type="button" aria-label="Show newest discussions" aria-pressed="false" aria-controls="discussion-feed"><span id="discussion-sort-label">By popularity</span></button>
                     </div>
                 <form id="discussion-composer" class="discussion-composer">
                     <div class="discussion-compose-label"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i><span id="composer-title">Write a message</span></div>

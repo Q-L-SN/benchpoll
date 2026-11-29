@@ -31,7 +31,7 @@ test('homepage preload hints exactly match reachable module URL identities witho
         }
     };
     const scripts = [...html.matchAll(/<script\s+src="([^"]+)"\s+type="module"/g)].map(([, href]) => href);
-    assert.deepEqual(scripts, ['/js/discussion.js?v=discussion-replies-20261016',
+    assert.deepEqual(scripts, ['/js/discussion.js?v=discussion-filters-20261129',
         '/js/home.js?v=comparison-experiment-20261007', '/js/home-workspace.js?v=fallback-controls-20261009']);
     for (const href of scripts) await walk(href);
     for (const href of hints) assert.ok(reachable.has(href), `Unreachable preload creates a duplicate or unnecessary fetch: ${href}`);
@@ -51,7 +51,7 @@ test('direct homepage stylesheet links preserve the original cascade and URL ide
     const start = styles.indexOf(imports[0]);
     assert.deepEqual(styles.slice(start, start + imports.length), imports);
     assert.deepEqual(styles.slice(0, start), ['/vendor/fontawesome/css/all.min.css', '/css/global.css?v=help-popovers-20261008']);
-    assert.equal(styles.filter(href => href !== '/css/ui/private-topic-editor.css')[start + imports.length], '/css/discussion.css?v=discussion-replies-20261016');
+    assert.equal(styles.filter(href => href !== '/css/ui/private-topic-editor.css')[start + imports.length], '/css/discussion.css?v=discussion-filters-20261129');
 });
 
 function pagerFixture(onIndex) {
