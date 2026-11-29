@@ -11,7 +11,7 @@ test('the actual root introduces the directory directly, without the retired pre
     assert.match(html, /<h1 id="home-title"><span class="th-headline-phrase">Define <span class="th-headline-nowrap">Super Intelligence,<\/span><\/span> <span class="th-headline-phrase th-headline-accent">democratically\.<\/span><\/h1>/);
     assert.match(await read('public/css/topics-home.css'), /\.th-headline-nowrap \{ white-space: nowrap; \}/);
     assert.match(html, /<title>BenchPoll - Define Super Intelligence, democratically<\/title>/);
-    assert.match(html, /<p class="th-intro-copy">Choose what matters\. Shape the weights together\.<\/p>/);
+    assert.match(html, /<p class="th-intro-copy">Choose the benchmarks behind your AI ranking\.<\/p>/);
     assert.doesNotMatch(html, /Create a topic\. Choose the benchmarks\./);
     assert.match(html, /src="\/assets\/benchpoll-logo\.svg"[^>]*width="330"/);
     assert.match(html, /id="topics-grid"/);

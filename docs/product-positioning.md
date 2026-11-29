@@ -1,6 +1,10 @@
 # BenchPoll Product Positioning
 
-Revised 2026-10-09. Internal strategy, not a feature list to paste into marketing.
+The current public beta materials are in the [November 29 kit](beta-kit/). It contains English and Chinese launch copy, the profile banner, the link preview, and four product images. The campaign line is “Trust benchmarks. Question the selection.”
+
+当前公测的[宣传包](beta-kit/)包含中英文发布文案、账号横幅、链接分享图和四张产品实拍图。横幅沿用 “Trust benchmarks. Question the selection.”
+
+The October 9 positioning notes follow.
 
 ## English
 
@@ -40,7 +44,7 @@ Weights express task priorities, not scientifically validated benchmark quality.
 
 Report the scope, dates and contributors behind public summaries. Distinguish weight changes from source updates, coverage and rolling participation when explaining rank changes. Never present inferred results as measured scores, imply source endorsement, or promise unverified share/import/analytics features.
 
-Current materials: [Launch And Operations V2](../artifacts/launch-20261009/strategy-v2/launch-kit.html). Earlier all-in-public materials are historical. This revision does not publish posts or deploy application changes.
+The October V2 package was assembled under `artifacts/launch-20261009/strategy-v2/`. Its exported assets were outside version control.
 
 ## 中文
 
@@ -80,4 +84,4 @@ benchmaxxing 和选择性披露可以作为调查的问题，不能没有具体�
 
 公众总结注明范围、日期和参与人数。解释名次变化时区分权重变化、来源更新、覆盖和滚动窗口。不把推断当实测，不暗示来源背书，不承诺未核实的分享、导入或统计能力。
 
-当前材料：[发布与运营 V2](../artifacts/launch-20261009/strategy-v2/launch-kit.html)。旧版 all-in 公众榜材料只保留为历史。本次不发帖、不部署应用修改。
+10 月的 V2 发布包曾输出到 `artifacts/launch-20261009/strategy-v2/`，当时的导出文件未纳入版本控制。

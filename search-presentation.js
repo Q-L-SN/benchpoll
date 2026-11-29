@@ -1,4 +1,4 @@
-import { SITE_TITLE, SITE_TAGLINE, SITE_DESCRIPTION, SITE_SOCIAL_IMAGE, topicSearchMetadata } from './public/js/shared/search-metadata.js';
+import { SITE_TITLE, SITE_TAGLINE, SITE_DESCRIPTION, SITE_SOCIAL_IMAGE, SITE_SOCIAL_IMAGE_ALT, topicSearchMetadata } from './public/js/shared/search-metadata.js';
 import { sceneSummary } from './public/js/shared/topics.js';
 
 export const PUBLIC_DOCUMENTS = Object.freeze([
@@ -58,10 +58,10 @@ ${meta('og:type', 'website', 'property')}${meta('og:site_name', 'BenchPoll', 'pr
 ${meta('og:title', metadata.title, 'property')}${meta('og:description', metadata.description, 'property')}
 ${meta('og:url', url, 'property')}${meta('og:image', image, 'property')}
 ${meta('og:image:width', '1200', 'property')}${meta('og:image:height', '630', 'property')}
-${meta('og:image:alt', `BenchPoll - ${SITE_TAGLINE}`, 'property')}
+${meta('og:image:alt', SITE_SOCIAL_IMAGE_ALT, 'property')}
 ${meta('twitter:card', 'summary_large_image')}${meta('twitter:site', '@BenchPoll')}
 ${meta('twitter:title', metadata.title)}${meta('twitter:description', metadata.description)}${meta('twitter:image', image)}
-${meta('twitter:image:alt', `BenchPoll - ${SITE_TAGLINE}`)}
+${meta('twitter:image:alt', SITE_SOCIAL_IMAGE_ALT)}
 <script id="bp-search-structured-data" type="application/ld+json">${jsonData({ '@context': 'https://schema.org', '@graph': graph })}</script>\n`;
 }
 

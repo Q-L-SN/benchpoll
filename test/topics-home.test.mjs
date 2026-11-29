@@ -296,8 +296,8 @@ test('selectable tile theme, top exposure/fade and full unmasked weights are exp
     const html = await readFile(new URL('../private/index.html', import.meta.url), 'utf8');
     assert.doesNotMatch(html, /sidebar|home-workspace\.js|src="\/js\/home\.js/);
     assert.match(html, /Define <span class="th-headline-nowrap">Super Intelligence,<\/span>/);
-    assert.match(html, /<p class="th-intro-copy">Choose what matters\. Shape the weights together\.<\/p>/);
-    assert.match(html, /<meta name="description" content="Define Super Intelligence, democratically\. Compare AI models with community-weighted benchmarks, explore public rankings, and build your own AI index\.">/);
+    assert.match(html, /<p class="th-intro-copy">Choose the benchmarks behind your AI ranking\.<\/p>/);
+    assert.match(html, /<meta name="description" content="Compare AI models using the benchmarks and weights you choose\. Open a model score to see which results were measured and which were estimated\.">/);
     assert.match(html, /<script src="\/js\/topics-home\.js" type="module"><\/script>/);
     const editor = await readFile(new URL('../public/js/shared/private-topic-editor.js', import.meta.url), 'utf8');
     assert.match(editor, /id="new-topic-name"[^>]*maxlength="128"/);

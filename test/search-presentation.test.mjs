@@ -6,7 +6,7 @@ import express from 'express';
 import { createSearchPresentation, searchHead, discoveryRobots, discoverySitemap, discoveryText,
     renderTopicDirectory, renderPublicTopic, renderPublicSnapshot, selectSearchScene,
     replaceSearchSlot, searchIndexingHeaders, PUBLIC_DOCUMENTS, escapeHTML } from '../search-presentation.js';
-import { topicSearchMetadata, updateTopicSearchMetadata } from '../public/js/shared/search-metadata.js';
+import { SITE_SOCIAL_IMAGE, SITE_SOCIAL_IMAGE_ALT, topicSearchMetadata, updateTopicSearchMetadata } from '../public/js/shared/search-metadata.js';
 
 const origin = 'https://benchpoll.com';
 const topic = { ID: 54, publicID: 1, name: 'Intelligence', url: '/1', description: 'Reasoning and knowledge.',
@@ -181,6 +181,20 @@ test('legal and methodology pages have canonical social metadata without changin
         assert.match(html, /<h1(?:\s[^>]*)?>/);
         if (item.path === '/how-it-works') assert.ok(html.includes(`name="description" content="${item.description}"`));
     }
+});
+
+test('public page templates and the server use the same downloadable social card and description', async () => {
+    const templates = ['index', 'home', ...PUBLIC_DOCUMENTS.filter(item => item.path !== '/').map(item => item.path.slice(1))];
+    const heads = await Promise.all(templates.map(name => readFile(new URL(`../private/${name}.html`, import.meta.url), 'utf8')));
+    heads.push(searchHead(PUBLIC_DOCUMENTS[0], origin));
+    for (const head of heads) {
+        for (const channel of ['og', 'twitter']) {
+            assert.ok(head.includes(`="${channel}:image" content="${origin}${SITE_SOCIAL_IMAGE}"`));
+            assert.ok(head.includes(`="${channel}:image:alt" content="${SITE_SOCIAL_IMAGE_ALT}"`));
+        }
+    }
+    const png = await readFile(new URL(`../public${SITE_SOCIAL_IMAGE}`, import.meta.url));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
 
 test('real error handler returns crawlable error status rather than redirecting into a soft 404', async t => {

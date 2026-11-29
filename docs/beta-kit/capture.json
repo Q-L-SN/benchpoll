@@ -1,0 +1,21 @@
+{
+  "capturedAt": "2026-11-29T13:24:48.459Z",
+  "source": "https://benchpoll.com/3/1",
+  "account": "Anonymous browser",
+  "publicWeights": [
+    "FrontierCode: 41.69%",
+    "DeepSWE 1.1: 37.31%",
+    "ProgramBench: 21.00%"
+  ],
+  "personalWeights": [
+    "ProgramBench: 15.72%",
+    "FrontierCode: 30.97%",
+    "DeepSWE 1.1: 53.31%"
+  ],
+  "personalExample": "Temporary guest preview. The same draft was displayed at desktop and mobile widths.",
+  "publicAndPersonalDesktop": "The composition panel and leading complete ranking rows from the same view are displayed side by side.",
+  "evidence": {
+    "model": "Muse Wonder Full",
+    "summary": "Index score 59. Measured results cover 58% of the weight.\n\n41.69% uses peer medians on the target versions.\n\nHow it works"
+  }
+}

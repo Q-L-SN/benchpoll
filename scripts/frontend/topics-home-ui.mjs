@@ -148,7 +148,7 @@ function checkGeometry(result, mode) {
         assert.ok(line.x >= -.6 && line.right <= result.width + .6, 'headline text overflows the viewport');
     }
     assert.ok(result.subtitle.y >= result.headlineBounds.bottom, 'headline overlaps the subtitle');
-    assert.equal(result.subtitle.text, 'Choose what matters. Shape the weights together.');
+    assert.equal(result.subtitle.text, 'Choose the benchmarks behind your AI ranking.');
     assert.equal(result.redundantHeading, 0);
     assert.equal(result.dockPosition, 'sticky');
     assert.equal(result.toolbarPosition, 'relative');

@@ -113,7 +113,7 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
             assert.equal(await page.locator('.th-card-footer, .th-pagination-status, .th-eyebrow, .th-intro-actions').count(), 0);
             assert.equal(await page.locator('#home-title').textContent(), 'Trust benchmarks. Question the selection.');
             assert.equal(await page.title(), 'BenchPoll - Trust benchmarks. Question the selection.');
-            assert.equal(await page.locator('.th-intro-copy').textContent(), 'Choose what matters. Shape the weights together.');
+            assert.equal(await page.locator('.th-intro-copy').textContent(), 'Choose the benchmarks behind your AI ranking.');
             assert.equal(await page.locator('.th-card[data-topic-id="54"] .th-card-header .th-pagination').count(), 1);
             assert.equal(await page.locator('.th-card[data-topic-id="54"] .bp-topic-byline-prefix').textContent(), 'by');
             const controls = await page.locator('[data-topics-view]').evaluateAll(nodes => nodes.map(node => {

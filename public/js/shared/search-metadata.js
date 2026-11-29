@@ -2,8 +2,9 @@ import { sceneSummary, scenePath } from './topics.js';
 
 export const SITE_TAGLINE = 'Define Super Intelligence, democratically.';
 export const SITE_TITLE = 'BenchPoll - Define Super Intelligence, democratically';
-export const SITE_DESCRIPTION = 'Define Super Intelligence, democratically. Compare AI models with community-weighted benchmarks, explore public rankings, and build your own AI index.';
-export const SITE_SOCIAL_IMAGE = '/assets/benchpoll-social-si-20261102.png';
+export const SITE_DESCRIPTION = 'Compare AI models using the benchmarks and weights you choose. Open a model score to see which results were measured and which were estimated.';
+export const SITE_SOCIAL_IMAGE = '/assets/beta-20261129/share-card.png';
+export const SITE_SOCIAL_IMAGE_ALT = 'BenchPoll. Trust benchmarks. Question the selection. A checkmark highlights one block in a treemap.';
 
 export function topicSearchMetadata(topic, sceneID = null) {
     const scene = (topic.scenes ?? []).find(item => Number(item.ID) === Number(sceneID))
