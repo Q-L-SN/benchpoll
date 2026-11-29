@@ -91,21 +91,23 @@ for (const [engine, width] of engines) {
 
         assert.equal(await page.locator('[data-score-mode], #estimation-method-control, .bp-score-uncertain').count(), 0);
         if (width > 1000) {
-            const layout = await page.evaluate(() => {
-                const rect = selector => document.querySelector(selector).getBoundingClientRect();
-                return { heading: rect('.bp-page-heading').toJSON(), actions: rect('.bp-context-actions').toJSON(),
-                    account: rect('.bp-config-header-account').toJSON() };
+            const { wide, narrow } = await page.locator('.bp-workspace-header').evaluate(header => {
+                const rect = selector => header.querySelector(selector).getBoundingClientRect().toJSON();
+                const measure = () => ({ heading: rect('.bp-page-heading'), actions: rect('.bp-context-actions'),
+                    account: rect('.bp-config-header-account') });
+                const wide = measure();
+                header.style.maxWidth = `${Math.ceil(wide.account.right - wide.actions.left)}px`;
+                const narrow = measure();
+                header.style.removeProperty('max-width');
+                return { wide, narrow };
             });
-            assert.ok(layout.actions.top < layout.heading.bottom && layout.actions.bottom > layout.heading.top);
-            assert.ok(layout.heading.right <= layout.actions.left && layout.actions.right <= layout.account.left);
-            const wrapsWhenNarrow = await page.locator('.bp-workspace-heading-content').evaluate(content => {
-                content.style.maxWidth = '280px';
-                const { bottom } = content.querySelector('.bp-page-heading').getBoundingClientRect();
-                const { top } = content.querySelector('.bp-context-actions').getBoundingClientRect();
-                content.style.removeProperty('max-width');
-                return top >= bottom;
-            });
-            assert.equal(wrapsWhenNarrow, true);
+            assert.ok(wide.actions.top < wide.heading.bottom && wide.heading.right <= wide.actions.left);
+            assert.ok(narrow.actions.top >= narrow.heading.bottom);
+            const centerY = box => (box.top + box.bottom) / 2;
+            for (const { actions, account } of [wide, narrow]) {
+                assert.ok(actions.right <= account.left);
+                assert.ok(Math.abs(centerY(actions) - centerY(account)) < .5, 'Topic and account controls share one centerline');
+            }
         }
         if (width < 760) {
             await page.waitForFunction(() => Math.abs(parseFloat(getComputedStyle(document.querySelector('.bp-model-head')).top)
