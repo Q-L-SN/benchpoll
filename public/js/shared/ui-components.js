@@ -108,15 +108,16 @@ export function mountSegmentedControl(root, { presentation = true, previewOnHove
     // Preview only moves the marker; activation and accessible selection stay with the caller.
     const preview = event => {
         if (event.pointerType !== 'mouse' || event.buttons) return;
-        const next = previewTarget(event.type === 'pointerout' ? event.relatedTarget : event.target);
-        if (next === hovered) return;
+        const next = previewTarget(event.target);
+        // Keep the last preview while the pointer crosses the space between buttons.
+        if (!next || next === hovered) return;
         hovered = next;
         if (root.dataset.uiReady) root.dataset.uiHoverAnimated = 'true';
         refresh();
     };
     const clearPreview = () => { if (hovered) { hovered = null; refresh(); } };
     const clearTouchPreview = event => { if (event.pointerType !== 'mouse') clearPreview(); };
-    const previewListeners = { pointerover: preview, pointermove: preview, pointerout: preview, pointerleave: clearPreview,
+    const previewListeners = { pointerover: preview, pointermove: preview, pointerleave: clearPreview,
         pointercancel: clearPreview, pointerdown: clearTouchPreview, keydown: clearPreview };
     if (previewOnHover) for (const [type, listener] of Object.entries(previewListeners)) root.addEventListener(type, listener);
     const controller = {

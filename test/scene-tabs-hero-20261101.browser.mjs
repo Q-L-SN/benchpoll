@@ -135,6 +135,35 @@ for (const engine of ['chromium', 'webkit']) {
         assert.equal(selection.marker, '0');
     });
 
+    test(`${engine} scene hover preview stays on the last tab across gaps`, async t => {
+        const page = await scenePage(t, engine, 1440);
+        const tabs = page.getByRole('tablist', { name: 'Scenes', exact: true });
+        const french = tabs.getByRole('tab', { name: 'French' });
+        const next = tabs.getByRole('tab', { name: 'Language 4', exact: true });
+        const selected = tabs.getByRole('tab', { name: 'English', selected: true });
+        const [frenchBox, nextBox, tabsBox] = await Promise.all([french.boundingBox(), next.boundingBox(), tabs.boundingBox()]);
+        const y = frenchBox.y + frenchBox.height / 2;
+        const gapX = (frenchBox.x + frenchBox.width + nextBox.x) / 2;
+        const markerX = () => tabs.evaluate(track => parseFloat(track.style.getPropertyValue('--ui-segment-x')));
+        const tabX = tab => tab.evaluate(button => button.offsetLeft);
+        await page.mouse.move(frenchBox.x + frenchBox.width / 2, y);
+        const frenchX = await tabX(french);
+        assert.equal(await markerX(), frenchX);
+        await page.mouse.move(gapX, y);
+        assert.equal(await tabs.evaluate((track, point) => document.elementFromPoint(point.x, point.y) === track, { x: gapX, y }), true);
+        assert.equal(await markerX(), frenchX, 'Entering a gap preserves the previous preview');
+        await page.mouse.move(gapX, y + 1);
+        assert.equal(await markerX(), frenchX, 'Moving inside the gap preserves the preview');
+        await page.mouse.move(nextBox.x + nextBox.width / 2, y);
+        const nextX = await tabX(next);
+        assert.equal(await markerX(), nextX);
+        await page.mouse.move(gapX, y);
+        assert.equal(await markerX(), nextX);
+        await page.mouse.move(gapX, tabsBox.y + tabsBox.height + 4);
+        assert.equal(await markerX(), await tabX(selected), 'Leaving the track restores selection');
+        assert.deepEqual(await page.evaluate(() => sceneFixture.selections), []);
+    });
+
     for (const width of [390, 1440]) test(`${engine} benchmark versions appear only in full weights view at ${width}px`, async t => {
         const page = await open(t, engine, width);
         await page.goto(app.url);
