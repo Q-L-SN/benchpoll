@@ -50,11 +50,12 @@ for (const engine of [chromium, webkit]) for (const width of [1440, 390]) {
         await page.goto(fixture.url + '/contribute/feedback');
         await page.locator('#form-surface:not([hidden])').waitFor();
         assert.equal(await notice.isVisible(), true);
-        assert.match(await page.locator('.submission-email-notice').textContent(), /You will receive the review result by email/);
-        const styles = await page.locator('.feedback-guidance, .submission-email-notice').evaluateAll(nodes => nodes.map(node => {
-            const style = getComputedStyle(node); return [style.backgroundColor, style.borderTopWidth, style.borderTopColor, style.borderRadius];
-        }));
-        assert.deepEqual(styles[0], styles[1]);
+        const emailNotice = page.locator('p.submission-email-notice');
+        assert.match(await emailNotice.textContent(), /You will receive the review result by email/);
+        assert.deepEqual(await emailNotice.evaluate(node => {
+            const style = getComputedStyle(node);
+            return [style.backgroundColor, style.borderTopWidth, style.paddingTop, node.childElementCount];
+        }), ['rgba(0, 0, 0, 0)', '0px', '0px', 0]);
         const feedback = page.locator('[data-bind="feedback"][data-field="details"]');
         await page.waitForFunction(() => document.querySelector('[data-bind="feedback"][data-field="details"]').style.height !== '');
         const min = (await feedback.boundingBox()).height;

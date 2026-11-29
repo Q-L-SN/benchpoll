@@ -67,7 +67,7 @@ const evaluationNameOptions = document.getElementById('evaluation-name-options')
 const MODE_DETAILS = {
     topic_report: {
         label: 'Report topic', title: 'Report a topic',
-        subtitle: 'Describe the issue with this topic. Reports are private to reviewers.',
+        subtitle: 'Only reviewers can see your report.',
         categoryEditable: false
     },
     report: {
@@ -1165,12 +1165,13 @@ function resultsStep() {
 }
 
 function reportDetailsStep() {
+    const topicReport = mode === 'topic_report';
     const target = param('targetName') || selectedContextLabel();
-    return `<div class="step-heading"><div><h2>Describe the requested change</h2><p>The target remains visible while you add the evidence a reviewer needs.</p></div></div>
+    return `${topicReport ? '' : '<div class="step-heading"><div><h2>Describe the requested change</h2><p>The target remains visible while you add the evidence a reviewer needs.</p></div></div>'}
     <div class="source-panel"><div class="field-grid">
-        <label class="field wide"><span>Target</span><input value="${escapeHTML(target)}" disabled></label>
-        <label class="field wide"><span>Source URL <small>Optional</small></span><input type="url" data-bind="report" data-field="sourceURL" value="${escapeHTML(draft.report.sourceURL)}" placeholder="https://authoritative-source.example"></label>
-        <label class="field wide" data-final-notes><span>Notes</span><textarea required data-bind="report" data-field="details" placeholder="Explain exactly what should change and why.">${escapeHTML(draft.report.details)}</textarea></label>
+        <label class="field wide"><span>${topicReport ? 'Topic' : 'Target'}</span><input value="${escapeHTML(target)}" disabled></label>
+        <label class="field wide"><span>${topicReport ? 'Supporting link' : 'Source URL'} <small>Optional</small></span><input type="url" data-bind="report" data-field="sourceURL" value="${escapeHTML(draft.report.sourceURL)}"${topicReport ? '' : ' placeholder="https://authoritative-source.example"'}></label>
+        <label class="field wide" data-final-notes><span>${topicReport ? 'What’s wrong with this topic?' : 'Notes'}</span><textarea required maxlength="2000" data-bind="report" data-field="details" placeholder="${topicReport ? 'Describe the issue and where it appears.' : 'Explain exactly what should change and why.'}">${escapeHTML(draft.report.details)}</textarea></label>
     </div></div>`;
 }
 
@@ -2031,6 +2032,9 @@ function configureMode() {
     title.textContent = details.title;
     subtitle.textContent = details.subtitle;
     subtitle.hidden = mode === 'feedback';
+    const topicReport = mode === 'topic_report';
+    document.querySelector('.contribution-aa-notice').hidden = topicReport;
+    if (topicReport) submitButton.querySelector('span').textContent = 'Submit report';
     renderCurrentStep();
     return true;
 }
@@ -2288,16 +2292,13 @@ async function loadUser() {
     const user = await response.json();
     pageAccountWriteScope.bind(user.userID);
     hasVerifiedEmail = user.hasVerifiedEmail === true;
-    const emailNotice = document.querySelector('.submission-email-notice > span');
-    const emailHeading = document.createElement('strong');
-    emailHeading.textContent = user.reviewEmailEnabled === true
-        ? 'You will receive the review result by email.' : 'Your contribution will be reviewed.';
-    emailNotice.replaceChildren(emailHeading, document.createTextNode(user.reviewEmailEnabled === true
-        ? ' We will use the verified address linked to your GitHub account.'
-        : ' Email notifications are currently unavailable.'));
-    successDialog.querySelector('[slot="body"]').textContent = user.reviewEmailEnabled === true
-        ? 'Your contribution is waiting for review. We will email the verified address from your GitHub account when the review is complete.'
-        : 'Your contribution is waiting for review. Email notifications are currently unavailable.';
+    const emailEnabled = user.reviewEmailEnabled === true;
+    const emailUnavailable = 'Email notifications are currently unavailable.';
+    document.querySelector('.submission-email-notice').textContent = emailEnabled
+        ? 'You will receive the review result by email. We will use the verified address linked to your GitHub account.' : emailUnavailable;
+    const reviewStatus = mode === 'topic_report' ? 'Your report has been submitted for review.' : 'Your contribution is waiting for review.';
+    successDialog.querySelector('[slot="body"]').textContent = `${reviewStatus} ${emailEnabled
+        ? 'We will email the verified address from your GitHub account when the review is complete.' : emailUnavailable}`;
     sidebarUserName.textContent = user.userName;
     [sidebarUserPicture].forEach(picture => {
         if (user.userProfilePictureURL) {

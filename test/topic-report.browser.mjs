@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startPreview } from '../scripts/frontend/server.mjs';
 
-const fixture = await startPreview({ authenticated: true });
+const fixture = await startPreview({ authenticated: true, reviewEmailEnabled: true });
 const browser = await chromium.launch({ headless: true });
 try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -28,11 +28,16 @@ try {
     assert.equal(new URL(page.url()).pathname, '/contribute/topics/1/report');
     assert.equal(new URL(page.url()).hash, '');
     assert.equal(await page.locator('#contribute-title').textContent(), 'Report a topic');
+    assert.equal(await page.locator('.contribution-aa-notice').isVisible(), false);
+    assert.equal(await page.getByRole('heading', { name: 'Describe the requested change' }).count(), 0);
     const metadata = await page.request.post(fixture.url + '/api/get_topic', { data: { categoryID: 1 } }).then(response => response.json());
-    assert.equal(await page.locator('input:disabled').inputValue(), metadata.name);
-    await page.locator('textarea[data-bind="report"][data-field="details"]').fill('This topic needs a clearer description of its scope.');
-    await page.locator('#submit-contribution').click();
+    assert.equal(await page.getByLabel('Topic', { exact: true }).inputValue(), metadata.name);
+    assert.equal(await page.getByLabel('Supporting link Optional', { exact: true }).getAttribute('required'), null);
+    await page.getByLabel('What’s wrong with this topic?', { exact: true }).fill('This topic needs a clearer description of its scope.');
+    assert.match(await page.locator('p.submission-email-notice').innerText(), /You will receive the review result by email/);
+    await page.getByRole('button', { name: 'Submit report', exact: true }).click();
     await page.locator('#submit-success-dialog:not([hidden])').waitFor();
+    assert.match(await page.locator('#submit-success-dialog [slot="body"]').textContent(), /Your report has been submitted for review/);
     assert.equal(submissions.length, 1);
     assert.equal(submissions[0].type, 'report_issue');
     assert.equal(submissions[0].issueType, 'topic_report');

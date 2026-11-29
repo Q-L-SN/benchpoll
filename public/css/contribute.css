@@ -1482,7 +1482,7 @@ body.bp-contribute {
     max-width: 900px;
 }
 
-.feedback-guidance, .submission-email-notice {
+.feedback-guidance {
     margin: 0;
     padding: 14px 16px;
     border: 1px solid var(--bp-line-strong, #cbd3dc);
@@ -1601,17 +1601,11 @@ body.bp-contribute {
 }
 
 .submission-email-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.submission-email-notice strong { display: block; color: var(--bp-ink); font-size: 14px; margin-bottom: 2px; }
-.submission-email-notice i { margin-top: 5px; font-size: 16px; }
-
-.submission-email-notice i {
-    color: var(--bp-purple);
+    margin: 0;
+    color: var(--bp-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .change-operation-section {
@@ -2220,7 +2214,6 @@ body.bp-contribute {
     .score-field-value input, .score-field-editor > input { font-size: 16px; }
     .contribution-guide { padding-right: 2px; font-size: 14px; }
     .contribution-guide h3 { font-size: 16px; }
-    .submission-email-notice { padding: 14px 12px; }
 }
 .score-field-presence { color: var(--bp-muted, #647080); font-size: 13px; }
 .score-field-error { display: block; color: #b33e47; font-size: 12px; margin: 4px 0; }
