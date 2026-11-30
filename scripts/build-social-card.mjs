@@ -12,9 +12,11 @@ const artwork = [
 ];
 const embedded = async (file, type) =>
     `data:${type};base64,${(await readFile(new URL(file, root))).toString('base64')}`;
-const [wordmark, font] = await Promise.all([
+const [wordmark, manrope, newsreader, newsreaderItalic] = await Promise.all([
     embedded('assets/benchpoll-logo.svg', 'image/svg+xml'),
-    embedded('assets/fonts/manrope-800.woff2', 'font/woff2')
+    embedded('assets/fonts/manrope-800.woff2', 'font/woff2'),
+    embedded('assets/fonts/newsreader.ttf', 'font/ttf'),
+    embedded('assets/fonts/newsreader-display-italic.woff2', 'font/woff2')
 ]);
 
 // The treemap is an abstract illustration. All the artwork is local type and CSS geometry.
@@ -22,7 +24,9 @@ const treemap = style => `<div class="treemap ${style}" aria-hidden="true"><i cl
 const html = (format, openingLine) => `<!doctype html><html lang="en"><meta charset="utf-8">
 <title>BenchPoll</title>
 <style>
-@font-face { font-family: Manrope; src: url('${font}') format('woff2'); font-weight: 800; }
+@font-face { font-family: Manrope; src: url('${manrope}') format('woff2'); font-weight: 800; }
+@font-face { font-family: Newsreader; src: url('${newsreader}') format('truetype'); font-weight: 200 800; }
+@font-face { font-family: Newsreader; src: url('${newsreaderItalic}') format('woff2'); font-style: italic; font-weight: 450; }
 * { box-sizing: border-box; }
 body {
     --paper: #faf5eb; --ink: #1e302f; --accent: #aa420e;
@@ -30,25 +34,23 @@ body {
     margin: 0; height: 100vh; display: grid; place-items: center; background: var(--paper);
 }
 body.banner {
-    --paper: #1d302e; --ink: #fff9eb; --accent: #ffad76;
-    --tile: #62827a; --tile-light: #d1be91; --tile-deep: #395c53; --selected: #ffad76;
+    --paper: #f8f6f0; --ink: #292d28; --accent: #a44827;
 }
 main {
     width: 950px; display: grid; align-items: center;
     grid-template-columns: minmax(0,1fr) 244px; gap: 48px;
 }
-.banner main { width: 1144px; grid-template-columns: 136px minmax(0,1fr) 136px; gap: 30px; }
-.banner .copy { grid-area: 1 / 2; position: relative; text-align: center; }
+.banner main { width: 1184px; grid-template-columns: 64px minmax(0,1fr) 64px; gap: 28px; }
+.banner .copy { grid-area: 1 / 2; justify-self: center; }
 .wordmark { display: block; width: 166px; margin-bottom: 34px; }
-.banner .wordmark {
-    position: absolute; left: 50%; bottom: calc(100% + 26px); width: 150px; margin: 0;
-    transform: translateX(-50%); filter: brightness(0) invert(1);
-}
 h1 { margin: 0; font: 800 61px/1.13 Manrope, sans-serif; letter-spacing: -.052em; color: var(--ink); }
-.banner h1 { font-size: 67px; }
 h1 span { display: block; width: max-content; white-space: nowrap; }
 h1 span:last-child { color: var(--accent); }
-.banner h1 span { margin-inline: auto; }
+.banner h1 {
+    display: flex; align-items: baseline; gap: .29em; width: max-content;
+    font: 480 55px/1 Newsreader, serif; letter-spacing: -.04em; font-synthesis: none;
+}
+.banner h1 span:last-child { font-style: italic; font-weight: 450; letter-spacing: -.025em; }
 .treemap {
     position: relative; width: 100%; aspect-ratio: 1; display: grid;
     grid-template-columns: 1fr .48fr .72fr; grid-template-rows: 1.16fr .53fr .58fr; gap: 7px;
@@ -64,16 +66,15 @@ h1 span:last-child { color: var(--accent); }
 .middle { grid-area: 2 / 2 / 3 / 3; background: var(--tile-light); }
 .right { grid-area: 2 / 3 / 4 / 4; background: var(--tile-deep); }
 .base { grid-area: 3 / 1 / 4 / 3; background: var(--tile-light); }
-.banner .treemap { gap: 5px; }
-.banner .treemap > i { border-radius: 3px; }
+.banner .treemap { height: 60px; aspect-ratio: auto; gap: 2px; }
+.banner .treemap > i { background: transparent; border: 1px solid #b8b4a7; border-radius: 0; }
+.banner .chosen::after { content: none; }
 .banner .before { grid-area: 1 / 1; }
 .banner .after { grid-area: 1 / 3; }
-.banner .before > i { background: transparent; border: 2px solid #688178; }
-.banner .before .chosen::after { display: none; }
-.banner .after .chosen::after { width: 24px; height: 12px; border-width: 0 0 5px 5px; }
+.banner .after .chosen { background: #c88461; border-color: #c88461; }
 </style>
 <body class="${format}"><main>
-<div class="copy"><img class="wordmark" src="${wordmark}" alt="BenchPoll"><h1><span>${openingLine}</span> <span>Question the selection.</span></h1></div>
+<div class="copy">${format === 'card' ? `<img class="wordmark" src="${wordmark}" alt="BenchPoll">` : ''}<h1><span>${openingLine}</span> <span>Question the selection.</span></h1></div>
 ${format === 'banner' ? treemap('before') : ''}
 ${treemap('after')}
 </main></body></html>`;
@@ -86,25 +87,27 @@ try {
         await page.route('**/*', route => route.abort());
         await page.setContent(html(name, openingLine));
         await page.evaluate(() => document.fonts.ready);
-        assert.ok(await page.locator('img').evaluate(img => img.complete && img.naturalWidth > 0));
         const headline = await page.locator('h1').textContent();
         assert.equal(headline, `${openingLine} Question the selection.`);
-        const boxes = await page.locator('h1 span, .wordmark, .treemap').evaluateAll(nodes =>
-            nodes.map(node => node.getBoundingClientRect().toJSON()));
-        for (const box of boxes) {
+        const { phrases, maps, logos } = await page.evaluate(() => {
+            const bounds = selector => Array.from(document.querySelectorAll(selector), node => node.getBoundingClientRect().toJSON());
+            return { phrases: bounds('h1 span'), maps: bounds('.treemap'), logos: bounds('.wordmark') };
+        });
+        for (const box of [...phrases, ...maps, ...logos]) {
             assert.ok(box.left >= width * .1 && box.right <= width * .9, 'Keep the sides clear');
             assert.ok(box.top >= height * .13 && box.bottom <= height * .87, 'Keep the top and base clear');
         }
-        const [logoBox, firstLine, secondLine] = boxes;
-        const rightGraphic = boxes.at(-1);
-        assert.ok(Math.max(firstLine.right, secondLine.right) + 20 <= rightGraphic.left, 'Keep the headline clear of the treemap');
+        const [first, second] = phrases;
+        assert.ok(Math.max(first.right, second.right) + 20 <= maps.at(-1).left, 'Keep the headline clear of the treemap');
         if (name === 'banner') {
-            for (const box of [logoBox, firstLine, secondLine]) {
-                assert.ok(Math.abs((box.left + box.right) / 2 - width / 2) <= 1, 'Center each line and the wordmark on the entire banner');
-            }
-            assert.ok(Math.abs((firstLine.top + secondLine.bottom) / 2 - height / 2) <= 1, 'Center the two-line headline vertically');
-            assert.ok(boxes[3].right + 20 <= Math.min(firstLine.left, secondLine.left), 'Keep the outline clear of the headline');
+            assert.equal(logos.length, 0);
+            assert.ok(await page.evaluate(() => document.fonts.check('480 55px Newsreader') && document.fonts.check('italic 450 55px Newsreader')));
+            assert.ok(first.right < second.left && Math.abs(first.top - second.top) <= 2, 'Keep both phrases on one line');
+            assert.ok(Math.abs((first.left + second.right) / 2 - width / 2) <= 1, 'Center the entire headline horizontally');
+            assert.ok(Math.abs((first.top + first.bottom) / 2 - height / 2) <= 2, 'Center the headline vertically');
+            assert.ok(maps[0].right + 20 <= first.left, 'Keep the outline clear of the headline');
         } else {
+            assert.ok(await page.locator('.wordmark').evaluate(img => img.complete && img.naturalWidth > 0));
             assert.ok(SITE_SOCIAL_IMAGE_ALT.includes(headline));
         }
         await page.screenshot({ path: fileURLToPath(destination) });

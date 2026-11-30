@@ -11,7 +11,7 @@ The profile banner opens with “Believe in benchmarks.” and the link preview 
 | Show the same draft at phone width | [Mobile composition](../../public/assets/beta-20261129/coding-mobile.png) |
 | Explain a missing measurement | [Mobile score evidence](../../public/assets/beta-20261129/coding-evidence.png) |
 
-The first two images use the existing BenchPoll wordmark, local Manrope typography and a treemap drawn in CSS. Chromium captured the other four from the public Coding scene on November 29, 2026, using a temporary guest draft for the personal views. All six images have a plain margin on all four sides. Captions, dates and links are supplied as text. [Capture details](capture.json) · [Coding scene](https://benchpoll.com/3/1)
+The banner pairs upright and italic Newsreader on one line between two outlined treemaps. The share card uses the BenchPoll wordmark and Manrope. Both use local fonts and treemaps drawn in CSS. Chromium captured the other four images from the public Coding scene on November 29, 2026, using a temporary guest draft for the personal views. All six images have a plain margin on all four sides. Captions, dates and links are supplied as text. [Capture details](capture.json) · [Coding scene](https://benchpoll.com/3/1)
 
 The earlier materials included the homepage’s “Define Super Intelligence, democratically.” headline, its beta invitation, a shared 1200 × 630 link preview, and a wide “Trust benchmarks. Question the selection.” banner. The October packaging scripts describe channel drafts for X, Reddit and Product Hunt and four product screenshots. The exported October kit was stored outside this checkout. The August release contains twelve earlier UI explorations. [Previous share card](../../public/assets/benchpoll-social-si-20261102.png) · [October packaging script](../../scripts/package-launch-kit.mjs) · [August gallery](https://github.com/Q-L-SN/benchpoll/releases/tag/benchpoll-ui-v4-20260809)
 
@@ -19,8 +19,8 @@ To render the brand art, run `node scripts/build-social-card.mjs`. To take fresh
 
 ## 中文
 
-账号横幅以 “Believe in benchmarks.” 开头，分享卡以 “Trust benchmarks.” 开头，两张图的第二行都是 “Question the selection.”。首发可以配 Coding 的公共图和个人图，两张图里的差异来自一次权重调整。手机分数图适合用来介绍实测覆盖和估分。上表可单独下载每张图。[中文发布文案](chinese.md) · [下载整包](BenchPoll-Beta-20261129.zip)
+账号横幅以 “Believe in benchmarks.” 开头，分享卡以 “Trust benchmarks.” 开头，两者都以 “Question the selection.” 收尾。首发可以配 Coding 的公共图和个人图，两张图里的差异来自一次权重调整。手机分数图适合用来介绍实测覆盖和估分。上表可单独下载每张图。[中文发布文案](chinese.md) · [下载整包](BenchPoll-Beta-20261129.zip)
 
-品牌图使用 BenchPoll 正式字标、本地字体和 CSS 绘制的树图。四张产品图来自 2026 年 11 月 29 日的线上浏览器实拍，个人权重来自游客草稿。每张图四周至少留出对应边长的 10% 作为纯色留白。时间、链接和图片说明随文案提供。[实拍记录](capture.json)
+账号横幅用 Newsreader 的正体和斜体将两句话排在同一行，两侧各有一幅细线树图。分享卡使用 BenchPoll 字标和 Manrope 字体。两张图均使用本地字体和 CSS 绘制的树图。四张产品图来自 2026 年 11 月 29 日的线上浏览器实拍，个人权重来自游客草稿。每张图四周至少留出对应边长的 10% 作为纯色留白。时间、链接和图片说明随文案提供。[实拍记录](capture.json)
 
 此前能确认的资料包括首页主标语和公测邀请、网站分享卡、这次提供的长横幅，以及 10 月的中英定位文档。旧打包脚本还记录了 X、Reddit、Product Hunt 文案和四张产品截图，导出的旧整包位于仓库之外。GitHub 上另有 12 张 8 月的界面探索图。[以往定位文档](../product-positioning.md) · [旧发布脚本](../../scripts/package-launch-kit.mjs) · [历史图库](https://github.com/Q-L-SN/benchpoll/releases/tag/benchpoll-ui-v4-20260809)
