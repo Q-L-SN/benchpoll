@@ -6,12 +6,14 @@ from pathlib import Path
 import json
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 
 root = Path(__file__).resolve().parents[1]
 kit = root / "docs/beta-kit"
 media = root / "public/assets/beta-20261129"
+previews = root / "public/assets/share-cards-20261130"
+collection = kit / "share-previews"
 sizes = {
     "profile-banner.png": (1500, 500),
     "share-card.png": (1200, 630),
@@ -26,6 +28,9 @@ for filename, (width, height) in sizes.items():
         if source.format != "PNG" or source.size != (width, height):
             raise ValueError(f"Unexpected image format or dimensions in {filename}")
         image = source.convert("RGB")
+    if filename == "share-card.png":
+        # The background and hands run to the edges of these full-bleed images.
+        continue
     background = Image.new("RGB", image.size, image.getpixel((0, 0)))
     content = ImageChops.difference(image, background).getbbox()
     if not content:
@@ -39,15 +44,50 @@ for language in ("english", "chinese"):
     if any(filename not in copy for filename in sizes):
         raise ValueError(f"Missing image description in {language} copy")
 
+
+def write_archive(destination, sources, timestamp):
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        for source in sources:
+            entry = ZipInfo(source.name, timestamp.timetuple()[:6])
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, source.read_bytes(), compress_type=ZIP_DEFLATED)
+    destination.write_bytes(buffer.getvalue())
+    print(f"Packed {len(sources)} files into {destination.name}")
+
+
+cards = sorted(previews.glob("*.png"))
+if [card.name[:2] for card in cards] != [f"{n:02d}" for n in range(1, 11)]:
+    raise ValueError("Expected ten numbered share cards")
+default_card = (media / "share-card.png").read_bytes()
+if not any(card.read_bytes() == default_card for card in cards):
+    raise ValueError("The beta kit share card must match a finished variant")
+
+collection.mkdir(parents=True, exist_ok=True)
+tile_width, tile_height = 576, 302
+margin, gap, first_row, row_height = 28, 24, 62, 357
+sheet = Image.new("RGB", (2 * margin + 2 * tile_width + gap, first_row + 5 * row_height), "#f7f6f2")
+draw = ImageDraw.Draw(sheet)
+font_path = root / "public/assets/fonts/manrope.ttf"
+heading_font = ImageFont.truetype(font_path, 28)
+heading_font.set_variation_by_axes([720])
+label_font = ImageFont.truetype(font_path, 20)
+labels = ["Cut paper", "Comic ink", "Clay animation", "Gouache", "Linocut",
+          "Maple worktable", "Frosted acrylic", "Stitched felt", "Glazed ceramic", "Metal modules"]
+for col, text in enumerate(("Illustration", "Photographic style")):
+    draw.text((margin + col * (tile_width + gap), 13), text, font=heading_font, fill="#262a27")
+for i, card in enumerate(cards):
+    x = margin + (i // 5) * (tile_width + gap)
+    y = first_row + (i % 5) * row_height
+    with Image.open(card) as source:
+        if source.format != "PNG" or source.size != (1200, 630):
+            raise ValueError(f"Invalid link preview: {card.name}")
+        sheet.paste(source.convert("RGB").resize((tile_width, tile_height), Image.Resampling.LANCZOS), (x, y))
+    draw.text((x, y + tile_height + 7), f"{i + 1:02d}", font=label_font, fill="#a44827")
+    draw.text((x + 40, y + tile_height + 7), labels[i], font=label_font, fill="#262a27")
+sheet.save(collection / "overview.jpg", quality=91, optimize=True)
+write_archive(collection / "BenchPoll-Share-Previews.zip", cards, datetime(2026, 11, 30))
+
 sources = [media / name for name in sizes] + [kit / name for name in ("english.md", "chinese.md", "capture.json")]
 capture = json.loads((kit / "capture.json").read_text(encoding="utf-8"))
-timestamp = datetime.fromisoformat(capture["capturedAt"].replace("Z", "+00:00"))
-output = kit / "BenchPoll-Beta-20261129.zip"
-buffer = BytesIO()
-with ZipFile(buffer, "w") as archive:
-    for source in sources:
-        entry = ZipInfo(source.name, timestamp.timetuple()[:6])
-        entry.external_attr = 0o100644 << 16
-        archive.writestr(entry, source.read_bytes(), compress_type=ZIP_DEFLATED)
-output.write_bytes(buffer.getvalue())
-print(f"Checked {len(sizes)} image margins and packed {len(sources)} files into {output.name}")
+write_archive(kit / "BenchPoll-Beta-20261129.zip", sources, datetime.fromisoformat(capture["capturedAt"].replace("Z", "+00:00")))

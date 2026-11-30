@@ -55,10 +55,10 @@ Paste these into the post or the platform’s alt-text field. The product screen
 | File | Suggested alt text |
 | --- | --- |
 | `profile-banner.png` | On an ivory background, “Believe in benchmarks.” in charcoal serif type shares a line with “Question the selection.” in terracotta italics. Small outlined treemaps flank the text, with one filled tile on the right. |
-| `share-card.png` | BenchPoll. Trust benchmarks. Question the selection. An orange checkmarked block appears in a treemap beside the headline on a cream background. |
+| `share-card.png` | Hands bring colorful cut-paper puzzle pieces labeled HLE, SWE and bench toward the black BenchPoll logo in the center. |
 | `coding-public.png` | Coding’s public benchmark weights and the first five rows of its AI model ranking, shown side by side. |
 | `coding-personal.png` | A guest gives DeepSWE 1.1 more weight. The selected tile and the resulting personal model ranking appear side by side. |
 | `coding-mobile.png` | The same guest draft at phone width, with DeepSWE 1.1 selected and the other coding benchmarks visible in the chart. |
 | `coding-evidence.png` | A model’s mobile score details show measured coverage. A faded benchmark tile marks an estimate from other models’ scores on that version. |
 
-The treemap on the two brand graphics is an illustration. The desktop product images pair two crops from the same view. The mobile product images show browser captures at phone width. The personal example was made in a guest draft. The captured weights and score details are in `capture.json`.
+The outlined treemaps on the profile banner are illustrations. The hands and puzzle pieces in the link previews are AI-generated. Each design uses the official BenchPoll logo. The desktop product images pair two crops from the same view. The mobile product images show browser captures at phone width. The personal example was made in a guest draft. The captured weights and score details are in `capture.json`.
