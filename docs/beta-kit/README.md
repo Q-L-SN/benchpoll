@@ -1,6 +1,6 @@
 # BenchPoll public beta kit
 
-The profile banner and link preview both read “Trust benchmarks. Question the selection.” The product images show how a change in benchmark weight affects a personal ranking and how to inspect a score. [English posts and image descriptions](english.md) · [中文文案及配图说明](chinese.md) · [Download the kit](BenchPoll-Beta-20261129.zip)
+The profile banner opens with “Believe in benchmarks.” and the link preview opens with “Trust benchmarks.” Both end with “Question the selection.” The product images show how a change in benchmark weight affects a personal ranking and how to inspect a score. [English posts and image descriptions](english.md) · [中文文案及配图说明](chinese.md) · [Download the kit](BenchPoll-Beta-20261129.zip)
 
 | Use | Artwork |
 | --- | --- |
@@ -19,7 +19,7 @@ To render the brand art, run `node scripts/build-social-card.mjs`. To take fresh
 
 ## 中文
 
-账号横幅和分享卡逐字使用 “Trust benchmarks. Question the selection.”。首发可以配 Coding 的公共图和个人图，两张图里的差异来自一次权重调整。手机分数图适合用来介绍实测覆盖和估分。上表可单独下载每张图。[中文发布文案](chinese.md) · [下载整包](BenchPoll-Beta-20261129.zip)
+账号横幅以 “Believe in benchmarks.” 开头，分享卡以 “Trust benchmarks.” 开头，两张图的第二行都是 “Question the selection.”。首发可以配 Coding 的公共图和个人图，两张图里的差异来自一次权重调整。手机分数图适合用来介绍实测覆盖和估分。上表可单独下载每张图。[中文发布文案](chinese.md) · [下载整包](BenchPoll-Beta-20261129.zip)
 
 品牌图使用 BenchPoll 正式字标、本地字体和 CSS 绘制的树图。四张产品图来自 2026 年 11 月 29 日的线上浏览器实拍，个人权重来自游客草稿。每张图四周至少留出对应边长的 10% 作为纯色留白。时间、链接和图片说明随文案提供。[实拍记录](capture.json)
 

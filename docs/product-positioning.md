@@ -1,8 +1,8 @@
 # BenchPoll Product Positioning
 
-The current public beta materials are in the [November 29 kit](beta-kit/). It contains English and Chinese launch copy, the profile banner, the link preview, and four product images. The campaign line is “Trust benchmarks. Question the selection.”
+The current public beta materials are in the [November 29 kit](beta-kit/). It contains English and Chinese launch copy, the profile banner, the link preview, and four product images. The profile banner reads “Believe in benchmarks. Question the selection.”
 
-当前公测的[宣传包](beta-kit/)包含中英文发布文案、账号横幅、链接分享图和四张产品实拍图。横幅沿用 “Trust benchmarks. Question the selection.”
+当前公测的[宣传包](beta-kit/)包含中英文发布文案、账号横幅、链接分享图和四张产品实拍图。横幅上的宣传语是 “Believe in benchmarks. Question the selection.”
 
 The October 9 positioning notes follow.
 

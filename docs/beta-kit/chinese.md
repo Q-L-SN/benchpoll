@@ -46,7 +46,7 @@ https://benchpoll.com/contribute/feedback
 
 | 文件 | 可用的图片描述 |
 | --- | --- |
-| `profile-banner.png` | BenchPoll 字标和两行宣传语 “Trust benchmarks. Question the selection.” 在深绿色横幅中居中对齐。左侧是树图轮廓，右侧树图中的橙色块带有对勾。 |
+| `profile-banner.png` | BenchPoll 字标和两行宣传语 “Believe in benchmarks. Question the selection.” 在深绿色横幅中居中对齐。左侧是树图轮廓，右侧树图中的橙色块带有对勾。 |
 | `share-card.png` | 米白色分享卡中央写着 BenchPoll 和 “Trust benchmarks. Question the selection.”，旁边的树图选中了一个橙色块。 |
 | `coding-public.png` | Coding 的公共基准权重和模型排名前五行并排显示。 |
 | `coding-personal.png` | 游客调高了 DeepSWE 1.1 的权重，左边是选中的色块，右边是调整后的个人排名。 |

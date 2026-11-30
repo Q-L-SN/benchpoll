@@ -54,7 +54,7 @@ Paste these into the post or the platform’s alt-text field. The product screen
 
 | File | Suggested alt text |
 | --- | --- |
-| `profile-banner.png` | On dark green, the BenchPoll wordmark and “Trust benchmarks. Question the selection.” are centered between two treemaps. The left one is outlined and the right one has a checked orange block. |
+| `profile-banner.png` | On dark green, the BenchPoll wordmark and “Believe in benchmarks. Question the selection.” are centered between two treemaps. The left one is outlined and the right one has a checked orange block. |
 | `share-card.png` | BenchPoll. Trust benchmarks. Question the selection. An orange checkmarked block appears in a treemap beside the headline on a cream background. |
 | `coding-public.png` | Coding’s public benchmark weights and the first five rows of its AI model ranking, shown side by side. |
 | `coding-personal.png` | A guest gives DeepSWE 1.1 more weight. The selected tile and the resulting personal model ranking appear side by side. |

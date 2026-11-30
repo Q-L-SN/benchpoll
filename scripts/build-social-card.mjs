@@ -7,8 +7,8 @@ import { SITE_SOCIAL_IMAGE, SITE_SOCIAL_IMAGE_ALT } from '../public/js/shared/se
 const root = new URL('../public/', import.meta.url);
 const card = new URL(SITE_SOCIAL_IMAGE.slice(1), root);
 const artwork = [
-    { name: 'card', width: 1200, height: 630, destination: card },
-    { name: 'banner', width: 1500, height: 500, destination: new URL('profile-banner.png', card) }
+    { name: 'card', openingLine: 'Trust benchmarks.', width: 1200, height: 630, destination: card },
+    { name: 'banner', openingLine: 'Believe in benchmarks.', width: 1500, height: 500, destination: new URL('profile-banner.png', card) }
 ];
 const embedded = async (file, type) =>
     `data:${type};base64,${(await readFile(new URL(file, root))).toString('base64')}`;
@@ -19,7 +19,7 @@ const [wordmark, font] = await Promise.all([
 
 // The treemap is an abstract illustration. All the artwork is local type and CSS geometry.
 const treemap = style => `<div class="treemap ${style}" aria-hidden="true"><i class="chosen"></i><i class="north"></i><i class="middle"></i><i class="right"></i><i class="base"></i></div>`;
-const html = (format) => `<!doctype html><html lang="en"><meta charset="utf-8">
+const html = (format, openingLine) => `<!doctype html><html lang="en"><meta charset="utf-8">
 <title>BenchPoll</title>
 <style>
 @font-face { font-family: Manrope; src: url('${font}') format('woff2'); font-weight: 800; }
@@ -73,7 +73,7 @@ h1 span:last-child { color: var(--accent); }
 .banner .after .chosen::after { width: 24px; height: 12px; border-width: 0 0 5px 5px; }
 </style>
 <body class="${format}"><main>
-<div class="copy"><img class="wordmark" src="${wordmark}" alt="BenchPoll"><h1><span>Trust benchmarks.</span> <span>Question the selection.</span></h1></div>
+<div class="copy"><img class="wordmark" src="${wordmark}" alt="BenchPoll"><h1><span>${openingLine}</span> <span>Question the selection.</span></h1></div>
 ${format === 'banner' ? treemap('before') : ''}
 ${treemap('after')}
 </main></body></html>`;
@@ -81,15 +81,14 @@ ${treemap('after')}
 await mkdir(new URL('./', card), { recursive: true });
 const browser = await chromium.launch({ headless: true });
 try {
-    for (const { name, width, height, destination } of artwork) {
+    for (const { name, openingLine, width, height, destination } of artwork) {
         const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
         await page.route('**/*', route => route.abort());
-        await page.setContent(html(name));
+        await page.setContent(html(name, openingLine));
         await page.evaluate(() => document.fonts.ready);
         assert.ok(await page.locator('img').evaluate(img => img.complete && img.naturalWidth > 0));
         const headline = await page.locator('h1').textContent();
-        assert.equal(headline, 'Trust benchmarks. Question the selection.');
-        assert.ok(SITE_SOCIAL_IMAGE_ALT.includes(headline));
+        assert.equal(headline, `${openingLine} Question the selection.`);
         const boxes = await page.locator('h1 span, .wordmark, .treemap').evaluateAll(nodes =>
             nodes.map(node => node.getBoundingClientRect().toJSON()));
         for (const box of boxes) {
@@ -98,13 +97,15 @@ try {
         }
         const [logoBox, firstLine, secondLine] = boxes;
         const rightGraphic = boxes.at(-1);
-        assert.ok(secondLine.right + 20 <= rightGraphic.left, 'Keep the headline clear of the treemap');
+        assert.ok(Math.max(firstLine.right, secondLine.right) + 20 <= rightGraphic.left, 'Keep the headline clear of the treemap');
         if (name === 'banner') {
             for (const box of [logoBox, firstLine, secondLine]) {
                 assert.ok(Math.abs((box.left + box.right) / 2 - width / 2) <= 1, 'Center each line and the wordmark on the entire banner');
             }
             assert.ok(Math.abs((firstLine.top + secondLine.bottom) / 2 - height / 2) <= 1, 'Center the two-line headline vertically');
-            assert.ok(boxes[3].right + 20 <= secondLine.left, 'Keep the outline clear of the headline');
+            assert.ok(boxes[3].right + 20 <= Math.min(firstLine.left, secondLine.left), 'Keep the outline clear of the headline');
+        } else {
+            assert.ok(SITE_SOCIAL_IMAGE_ALT.includes(headline));
         }
         await page.screenshot({ path: fileURLToPath(destination) });
         await page.close();
