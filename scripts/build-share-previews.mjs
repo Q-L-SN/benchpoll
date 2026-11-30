@@ -3,11 +3,9 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { SITE_SOCIAL_IMAGE } from '../public/js/shared/search-metadata.js';
 
 const publicRoot = new URL('../public/', import.meta.url);
-const sources = new URL('../design-reference/share-cards-20261130/', import.meta.url);
-const output = new URL('assets/share-cards-20261130/', publicRoot);
-const size = { width: 1200, height: 630, logoWidth: 540 };
-// Keep the mark inside the open space in the comic's diagonal and the circular tray.
-const logoWidths = new Map([['02-comic.webp', 420], ['04-gouache.webp', 480]]);
+const sources = new URL('../design-reference/share-cards-20261130-v2/', import.meta.url);
+const output = new URL('assets/share-cards-20261130-v2/', publicRoot);
+const size = { width: 1200, height: 630, logoWidth: 624 };
 
 async function renderWordmark(page) {
     const svg = await readFile(new URL('assets/benchpoll-logo.svg', publicRoot), 'utf8');
@@ -22,7 +20,7 @@ async function renderWordmark(page) {
         return height;
     }, size.logoWidth);
     const mask = await logo.screenshot({ omitBackground: true });
-    return { data: 'data:image/png;base64,' + mask.toString('base64'), width: size.logoWidth, height };
+    return { data: 'data:image/png;base64,' + mask.toString('base64'), height };
 }
 
 // Runs in Chromium. Sample the photograph or illustration beneath the opaque
@@ -44,7 +42,7 @@ async function compose({ background, logo, width, height, logoWidth }) {
 
     const mark = document.createElement('canvas');
     mark.width = logoWidth;
-    mark.height = Math.round(logo.height * logoWidth / logo.width);
+    mark.height = logo.height;
     const ink = mark.getContext('2d');
     ink.imageSmoothingQuality = 'high';
     ink.drawImage(mask, 0, 0, mark.width, mark.height);
@@ -77,7 +75,7 @@ async function compose({ background, logo, width, height, logoWidth }) {
 
 export async function buildSharePreviews(browser) {
     const files = (await readdir(sources)).filter(file => file.endsWith('.webp')).sort();
-    assert.equal(files.length, 10, 'Expected all ten approved backgrounds');
+    assert.equal(files.length, 13, 'Expected ten puzzle backgrounds and three potion backgrounds');
     await mkdir(output, { recursive: true });
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 3 });
     try {
@@ -85,8 +83,7 @@ export async function buildSharePreviews(browser) {
         for (const file of files) {
             const data = await readFile(new URL(file, sources));
             const background = 'data:image/webp;base64,' + data.toString('base64');
-            const logoWidth = logoWidths.get(file) ?? size.logoWidth;
-            const { png, color, contrast } = await page.evaluate(compose, { background, logo, ...size, logoWidth });
+            const { png, color, contrast } = await page.evaluate(compose, { background, logo, ...size });
             assert.ok(contrast >= 4.5, `Inspect wordmark contrast on ${file}: ${contrast.toFixed(2)}`);
             const name = file.replace(/\.webp$/, '.png');
             await writeFile(new URL(name, output), Buffer.from(png, 'base64'));

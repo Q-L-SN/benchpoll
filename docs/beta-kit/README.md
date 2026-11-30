@@ -1,6 +1,6 @@
 # BenchPoll public beta kit
 
-The profile banner reads “Believe in benchmarks. Question the selection.” For link previews, different hands bring benchmark pieces together around the BenchPoll logo. The downloadable kit includes the cut-paper design. The gallery offers all ten. [Link preview gallery](share-previews/) · [English posts and image descriptions](english.md) · [中文文案及配图说明](chinese.md) · [Download the kit](BenchPoll-Beta-20261129.zip)
+The profile banner reads “Believe in benchmarks. Question the selection.” The link previews show hands reaching in with separate benchmark pieces or an alchemist mixing benchmark ingredients. The kit includes the Comic Ink design. [Link preview gallery](share-previews/) · [English posts and image descriptions](english.md) · [中文文案及配图说明](chinese.md) · [Download the kit](BenchPoll-Beta-20261129.zip)
 
 | Use | Artwork |
 | --- | --- |
@@ -19,7 +19,7 @@ To render the brand art, run `node scripts/build-social-card.mjs`. To take fresh
 
 ## 中文
 
-账号横幅写着 “Believe in benchmarks. Question the selection.”。链接分享图中，不同的手把写着 HLE、SWE 和 bench 的拼块拼到一起，中央是 BenchPoll 标志。宣传包内附剪纸版，图库可下载全部十款。[十款分享图](share-previews/) · [中文发布文案](chinese.md) · [下载宣传包](BenchPoll-Beta-20261129.zip)
+账号横幅写着 “Believe in benchmarks. Question the selection.”。链接分享图包括尚未拼合的基准拼图，以及把基准当作原料的魔药梗图。宣传包内附新版 Comic Ink。[分享图图库](share-previews/) · [中文发布文案](chinese.md) · [下载宣传包](BenchPoll-Beta-20261129.zip)
 
 账号横幅将两句话分为上下两行，整体居中。两张预览图分别模拟手机导航按钮和电脑端头像覆盖横幅时的效果。分享图的手和拼块由生图模型绘制，中央标志取自官方 SVG，按每张图的背景明暗选用黑色或白色。四张产品图来自 2026 年 11 月 29 日的线上浏览器实拍，可以看到 Coding 权重调整前后的差异，以及每个模型的分数依据。[上传用横幅](../../public/assets/beta-20261129/profile-banner.png) · [手机效果模拟](x-profile-mobile-preview.png) · [电脑效果模拟](x-profile-desktop-preview.png) · [实拍记录](capture.json)
 

@@ -12,7 +12,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 root = Path(__file__).resolve().parents[1]
 kit = root / "docs/beta-kit"
 media = root / "public/assets/beta-20261129"
-previews = root / "public/assets/share-cards-20261130"
+previews = root / "public/assets/share-cards-20261130-v2"
 collection = kit / "share-previews"
 sizes = {
     "profile-banner.png": (1500, 500),
@@ -57,8 +57,13 @@ def write_archive(destination, sources, timestamp):
 
 
 cards = sorted(previews.glob("*.png"))
-if [card.name[:2] for card in cards] != [f"{n:02d}" for n in range(1, 11)]:
-    raise ValueError("Expected ten numbered share cards")
+labels = [
+    "Comic Ink", "Risograph", "Clay Animation", "Gouache", "Midnight Print",
+    "Maple Workshop", "Frosted Acrylic", "Glazed Ceramic", "Machined Metal", "Stitched Felt",
+    "Comic Apothecary", "The Alchemist", "Kitchen Wizard",
+]
+if [card.name[:2] for card in cards] != [f"{n:02d}" for n in range(1, len(labels) + 1)]:
+    raise ValueError("Expected thirteen numbered share cards")
 default_card = (media / "share-card.png").read_bytes()
 if not any(card.read_bytes() == default_card for card in cards):
     raise ValueError("The beta kit share card must match a finished variant")
@@ -66,25 +71,35 @@ if not any(card.read_bytes() == default_card for card in cards):
 collection.mkdir(parents=True, exist_ok=True)
 tile_width, tile_height = 576, 302
 margin, gap, first_row, row_height = 28, 24, 62, 357
-sheet = Image.new("RGB", (2 * margin + 2 * tile_width + gap, first_row + 5 * row_height), "#f7f6f2")
+sheet_width = 2 * margin + 2 * tile_width + gap
+potion_heading = first_row + 5 * row_height
+potion_y = potion_heading + 48
+potion_width = (sheet_width - 2 * (margin + gap)) // 3
+potion_height = round(potion_width * 630 / 1200)
+sheet = Image.new("RGB", (sheet_width, potion_y + potion_height + 52), "#f7f6f2")
 draw = ImageDraw.Draw(sheet)
 font_path = root / "public/assets/fonts/manrope.ttf"
 heading_font = ImageFont.truetype(font_path, 28)
 heading_font.set_variation_by_axes([720])
 label_font = ImageFont.truetype(font_path, 20)
-labels = ["Cut paper", "Comic ink", "Clay animation", "Gouache", "Linocut",
-          "Maple worktable", "Frosted acrylic", "Stitched felt", "Glazed ceramic", "Metal modules"]
 for col, text in enumerate(("Illustration", "Photographic style")):
     draw.text((margin + col * (tile_width + gap), 13), text, font=heading_font, fill="#262a27")
+draw.text((margin, potion_heading), "Potion memes", font=heading_font, fill="#262a27")
 for i, card in enumerate(cards):
-    x = margin + (i // 5) * (tile_width + gap)
-    y = first_row + (i % 5) * row_height
+    if i < 10:
+        card_width, card_height = tile_width, tile_height
+        x = margin + (i // 5) * (card_width + gap)
+        y = first_row + (i % 5) * row_height
+    else:
+        card_width, card_height = potion_width, potion_height
+        x = margin + (i - 10) * (card_width + gap)
+        y = potion_y
     with Image.open(card) as source:
         if source.format != "PNG" or source.size != (1200, 630):
             raise ValueError(f"Invalid link preview: {card.name}")
-        sheet.paste(source.convert("RGB").resize((tile_width, tile_height), Image.Resampling.LANCZOS), (x, y))
-    draw.text((x, y + tile_height + 7), f"{i + 1:02d}", font=label_font, fill="#a44827")
-    draw.text((x + 40, y + tile_height + 7), labels[i], font=label_font, fill="#262a27")
+        sheet.paste(source.convert("RGB").resize((card_width, card_height), Image.Resampling.LANCZOS), (x, y))
+    draw.text((x, y + card_height + 7), f"{i + 1:02d}", font=label_font, fill="#a44827")
+    draw.text((x + 40, y + card_height + 7), labels[i], font=label_font, fill="#262a27")
 sheet.save(collection / "overview.jpg", quality=91, optimize=True)
 write_archive(collection / "BenchPoll-Share-Previews.zip", cards, datetime(2026, 11, 30))
 
