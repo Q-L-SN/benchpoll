@@ -54,7 +54,7 @@ Paste these into the post or the platform’s alt-text field. The product screen
 
 | File | Suggested alt text |
 | --- | --- |
-| `profile-banner.png` | On an ivory background, “Believe in benchmarks.” in charcoal serif type shares a line with “Question the selection.” in terracotta italics. Small outlined treemaps flank the text, with one filled tile on the right. |
+| `profile-banner.png` | Centered across the lower half of an ivory banner, “Believe in benchmarks.” in charcoal serif type shares a line with “Question the selection.” in terracotta italics. Two small outlined treemaps flank the text. |
 | `share-card.png` | Hands bring colorful cut-paper puzzle pieces labeled HLE, SWE and bench toward the black BenchPoll logo in the center. |
 | `coding-public.png` | Coding’s public benchmark weights and the first five rows of its AI model ranking, shown side by side. |
 | `coding-personal.png` | A guest gives DeepSWE 1.1 more weight. The selected tile and the resulting personal model ranking appear side by side. |
