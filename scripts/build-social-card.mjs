@@ -6,45 +6,35 @@ import { buildSharePreviews } from './build-share-previews.mjs';
 
 const root = new URL('../public/', import.meta.url);
 const destination = new URL('assets/beta-20261129/profile-banner.png', root);
+const fonts = new URL('../design-reference/profile-banner-fonts/', import.meta.url);
 const embedded = async (file, type) =>
-    `data:${type};base64,${(await readFile(new URL(file, root))).toString('base64')}`;
-const [newsreader, newsreaderItalic] = await Promise.all([
-    embedded('assets/fonts/newsreader.ttf', 'font/ttf'),
-    embedded('assets/fonts/newsreader-display-italic.woff2', 'font/woff2')
+    `data:${type};base64,${(await readFile(file)).toString('base64')}`;
+const [bricolage, instrumentItalic] = await Promise.all([
+    embedded(new URL('bricolage-grotesque.ttf', fonts), 'font/ttf'),
+    embedded(new URL('instrument-serif-italic.ttf', fonts), 'font/ttf')
 ]);
-const treemap = style => `<div class="treemap ${style}" aria-hidden="true"><i class="chosen"></i><i class="north"></i><i class="middle"></i><i class="right"></i><i class="base"></i></div>`;
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>BenchPoll</title>
 <style>
-@font-face { font-family: Newsreader; src: url('${newsreader}') format('truetype'); font-weight: 200 800; }
-@font-face { font-family: Newsreader; src: url('${newsreaderItalic}') format('woff2'); font-style: italic; font-weight: 450; }
-* { box-sizing: border-box; }
+@font-face {
+    font-family: Bricolage Grotesque; src: url('${bricolage}') format('truetype');
+    font-weight: 200 800; font-stretch: 75% 100%;
+}
+@font-face { font-family: Instrument Serif; src: url('${instrumentItalic}') format('truetype'); font-style: italic; }
 body { margin: 0; height: 100vh; display: grid; place-items: center; background: #f8f6f0; }
-main {
-    display: grid; align-items: end; grid-template-columns: 22px max-content 22px; column-gap: 9px;
+h1 { margin: 0; display: grid; justify-items: center; row-gap: 18px; font-synthesis: none; }
+h1 > span { display: block; width: max-content; white-space: nowrap; }
+h1 > span:first-child {
+    font: 570 66px/1 'Bricolage Grotesque', sans-serif;
+    font-variation-settings: 'wdth' 75, 'opsz' 85;
+    letter-spacing: -.014em; word-spacing: .025em; color: #242a27;
 }
-h1 {
-    grid-area: 1 / 2; margin: 0; display: grid; justify-items: center;
-    row-gap: 8px; font: 500 50px/1 Newsreader, serif;
-    letter-spacing: -.04em; font-synthesis: none; color: #292d28;
+h1 strong { font-weight: 730; }
+h1 > span:last-child {
+    font: italic 70px/.89 'Instrument Serif', serif;
+    letter-spacing: -.032em; color: #a44827;
 }
-h1 span { display: block; width: max-content; white-space: nowrap; }
-h1 span:last-child { font-size: 54px; font-style: italic; font-weight: 450; letter-spacing: -.025em; color: #a44827; }
-.treemap {
-    width: 100%; height: 21px; margin-bottom: 14px; display: grid; gap: 1px;
-    grid-template-columns: 1fr .48fr .72fr; grid-template-rows: 1.16fr .53fr .58fr;
-}
-.treemap > i { display: block; border: 1px solid #b8b4a7; }
-.chosen { grid-area: 1 / 1 / 3 / 2; }
-.north { grid-area: 1 / 2 / 2 / 4; }
-.middle { grid-area: 2 / 2 / 3 / 3; }
-.right { grid-area: 2 / 3 / 4 / 4; }
-.base { grid-area: 3 / 1 / 4 / 3; }
-.before { grid-area: 1 / 1; }
-.after { grid-area: 1 / 3; }
-.after .chosen { background: #c88461; border-color: #c88461; }
 </style><body><main>
-<h1><span>Believe in benchmarks.</span> <span>Question the selection.</span></h1>
-${treemap('before')}${treemap('after')}
+<h1><span>Believe in <strong>benchmarks.</strong></span> <span>Question the selection.</span></h1>
 </main></body></html>`;
 
 await mkdir(new URL('./', destination), { recursive: true });
@@ -57,15 +47,15 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator('h1').textContent(), 'Believe in benchmarks. Question the selection.');
     assert.equal(await page.locator('img').count(), 0);
-    assert.ok(await page.evaluate(() => document.fonts.check('500 50px Newsreader') && document.fonts.check('italic 450 54px Newsreader')));
-    const boxes = await page.locator('h1 span, .treemap').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
-    const [first, second, left, right] = boxes;
-    for (const line of [first, second]) {
+    assert.ok(await page.evaluate(() => document.fonts.check('570 66px "Bricolage Grotesque"') &&
+        document.fonts.check('italic 70px "Instrument Serif"')));
+    const boxes = await page.locator('h1 > span').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    const [first, second] = boxes;
+    for (const line of boxes) {
         assert.ok(Math.abs((line.left + line.right) / 2 - width / 2) <= 1, 'Center each phrase horizontally');
     }
     assert.ok(first.bottom + 7 <= second.top, 'Put each phrase on its own line');
     assert.ok(Math.abs((first.top + second.bottom) / 2 - height / 2) <= 1, 'Center the two-line block vertically');
-    assert.ok(left.right + 8 <= second.left && second.right + 8 <= right.left, 'Keep the outlines clear of the italic line');
 
     // The supplied phone screenshot shows a centered crop of about 1180 × 472.
     // The desktop avatar overlaps almost half the banner height in this proof.
@@ -97,7 +87,7 @@ try {
     }
     const banner = await page.screenshot({ path: fileURLToPath(destination) });
     const bannerURL = 'data:image/png;base64,' + banner.toString('base64');
-    const avatar = await embedded('assets/benchpoll-mark.svg', 'image/svg+xml');
+    const avatar = await embedded(new URL('assets/benchpoll-mark.svg', root), 'image/svg+xml');
     // The simulated visitor view is a separate proof. Upload the bare banner to X.
     await page.setViewportSize({ width: mobileWidth, height: 338 });
     await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:white}svg{display:block}</style>

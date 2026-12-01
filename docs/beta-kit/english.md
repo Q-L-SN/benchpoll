@@ -54,11 +54,11 @@ Paste these into the post or the platform’s alt-text field. The product screen
 
 | File | Suggested alt text |
 | --- | --- |
-| `profile-banner.png` | Two lines of serif type sit at the center of an ivory banner. “Believe in benchmarks.” appears in charcoal above “Question the selection.” in terracotta italics. Two small outlined treemaps flank the second line. |
+| `profile-banner.png` | Two lines sit at the center of an ivory banner. “Believe in benchmarks.” appears in charcoal Bricolage Grotesque, with “benchmarks.” in a heavier weight. “Question the selection.” is set below in larger terracotta Instrument Serif italics. |
 | `share-card.png` | In an overhead comic illustration, four hands tip benchmark bottles inward. Colored streams begin to mingle on the yellow surface around the BenchPoll logo. |
 | `coding-public.png` | Coding’s public benchmark weights and the first five rows of its AI model ranking, shown side by side. |
 | `coding-personal.png` | A guest gives DeepSWE 1.1 more weight. The selected tile and the resulting personal model ranking appear side by side. |
 | `coding-mobile.png` | The same guest draft at phone width, with DeepSWE 1.1 selected and the other coding benchmarks visible in the chart. |
 | `coding-evidence.png` | A model’s mobile score details show measured coverage. A faded benchmark tile marks an estimate from other models’ scores on that version. |
 
-The outlined treemaps on the profile banner are illustrations. The hands and puzzle pieces in the link previews are AI-generated. Each design uses the official BenchPoll logo. The desktop product images pair two crops from the same view. The mobile product images show browser captures at phone width. The personal example was made in a guest draft. The captured weights and score details are in `capture.json`.
+The hands and puzzle pieces in the link previews are AI-generated. Each link preview uses the official BenchPoll logo. The desktop product images pair two crops from the same view. The mobile product images show browser captures at phone width. The personal example was made in a guest draft. The captured weights and score details are in `capture.json`.

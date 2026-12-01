@@ -46,11 +46,11 @@ https://benchpoll.com/contribute/feedback
 
 | 文件 | 可用的图片描述 |
 | --- | --- |
-| `profile-banner.png` | 暖白色横幅中央有两行标语。上行是炭黑色衬线正体 “Believe in benchmarks.”，下行是陶土橙色斜体 “Question the selection.”，下行两侧各有一幅小树图。 |
+| `profile-banner.png` | 暖白色横幅中央有两行标语。上行的 “Believe in benchmarks.” 使用炭黑色 Bricolage Grotesque，“benchmarks.” 加重。下行的 “Question the selection.” 使用更大的陶土橙色 Instrument Serif 斜体。 |
 | `share-card.png` | 从上方看，四只手把颜色各异的基准液体倒向中间。颜色沿着黄色底面淡淡交汇，中央是 BenchPoll 标志。 |
 | `coding-public.png` | Coding 的公共基准权重和模型排名前五行并排显示。 |
 | `coding-personal.png` | 游客调高了 DeepSWE 1.1 的权重，左边是选中的色块，右边是调整后的个人排名。 |
 | `coding-mobile.png` | 同一份游客草稿在手机宽度下显示，DeepSWE 1.1 处于选中状态，也能看到其他编程测试的比重。 |
 | `coding-evidence.png` | 手机宽度下的模型分数明细列出实测覆盖率。淡色分块表示这项测试采用了其他模型在目标版本上的分数中位数来估分。 |
 
-账号横幅上的两幅树图是示意图。分享图里的手和拼块由生图模型生成，各版都使用官方 BenchPoll 标志。桌面产品图把同一界面的两个实拍区域并排排版。手机产品图是手机宽度下的浏览器实拍。个人权重来自一次游客草稿，具体权重及分数见 `capture.json`。
+分享图里的手和拼块由生图模型生成，各版都使用官方 BenchPoll 标志。桌面产品图把同一界面的两个实拍区域并排排版。手机产品图是手机宽度下的浏览器实拍。个人权重来自一次游客草稿，具体权重及分数见 `capture.json`。
