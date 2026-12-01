@@ -47,7 +47,7 @@ https://benchpoll.com/contribute/feedback
 | 文件 | 可用的图片描述 |
 | --- | --- |
 | `profile-banner.png` | 暖白色横幅中央有两行标语。上行是炭黑色衬线正体 “Believe in benchmarks.”，下行是陶土橙色斜体 “Question the selection.”，下行两侧各有一幅小树图。 |
-| `share-card.png` | 四只手从不同方向伸进波普漫画画面，握着尚未相接的彩色基准拼块。黄色留白中央是黑色 BenchPoll 标志。 |
+| `share-card.png` | 从上方看，四只手把颜色各异的基准液体倒向中间。颜色沿着黄色底面淡淡交汇，中央是 BenchPoll 标志。 |
 | `coding-public.png` | Coding 的公共基准权重和模型排名前五行并排显示。 |
 | `coding-personal.png` | 游客调高了 DeepSWE 1.1 的权重，左边是选中的色块，右边是调整后的个人排名。 |
 | `coding-mobile.png` | 同一份游客草稿在手机宽度下显示，DeepSWE 1.1 处于选中状态，也能看到其他编程测试的比重。 |

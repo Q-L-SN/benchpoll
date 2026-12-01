@@ -20,12 +20,12 @@ async function renderWordmark(page) {
         return height;
     }, size.logoWidth);
     const mask = await logo.screenshot({ omitBackground: true });
-    return { data: 'data:image/png;base64,' + mask.toString('base64'), height };
+    return { data: 'data:image/png;base64,' + mask.toString('base64'), width: size.logoWidth, height };
 }
 
 // Runs in Chromium. Sample the photograph or illustration beneath the opaque
 // strokes of the original SVG so an empty counter cannot influence the ink.
-async function compose({ background, logo, width, height, logoWidth }) {
+async function compose({ background, logo, width, height, logoWidth, logoOffsetY }) {
     async function decode(src) {
         const image = new Image();
         image.src = src;
@@ -42,12 +42,12 @@ async function compose({ background, logo, width, height, logoWidth }) {
 
     const mark = document.createElement('canvas');
     mark.width = logoWidth;
-    mark.height = logo.height;
+    mark.height = Math.round(logo.height * logoWidth / logo.width);
     const ink = mark.getContext('2d');
     ink.imageSmoothingQuality = 'high';
     ink.drawImage(mask, 0, 0, mark.width, mark.height);
     const x = Math.round((width - mark.width) / 2);
-    const y = Math.round((height - mark.height) / 2);
+    const y = Math.round((height - mark.height) / 2) + logoOffsetY;
     const pixels = ctx.getImageData(x, y, mark.width, mark.height).data;
     const alpha = ink.getImageData(0, 0, mark.width, mark.height).data;
     const linear = Array.from({ length: 256 }, (_, value) => {
@@ -83,7 +83,11 @@ export async function buildSharePreviews(browser) {
         for (const file of files) {
             const data = await readFile(new URL(file, sources));
             const background = 'data:image/webp;base64,' + data.toString('base64');
-            const { png, color, contrast } = await page.evaluate(compose, { background, logo, ...size });
+            // Give the closest bottle and stream outlines a little room around the mark.
+            const comicInk = file === '01-comic-ink-20261201.webp';
+            const logoWidth = comicInk ? 600 : size.logoWidth;
+            const logoOffsetY = comicInk ? -6 : 0;
+            const { png, color, contrast } = await page.evaluate(compose, { background, logo, ...size, logoWidth, logoOffsetY });
             assert.ok(contrast >= 4.5, `Inspect wordmark contrast on ${file}: ${contrast.toFixed(2)}`);
             const name = file.replace(/\.webp$/, '.png');
             await writeFile(new URL(name, output), Buffer.from(png, 'base64'));
