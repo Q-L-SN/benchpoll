@@ -55,7 +55,7 @@ Paste these into the post or the platform’s alt-text field. The product screen
 | File | Suggested alt text |
 | --- | --- |
 | `profile-banner.png` | Two lines sit at the center of an ivory banner. “Believe in benchmarks.” appears in charcoal Bricolage Grotesque, with “benchmarks.” in a heavier weight. “Question the selection.” is set below in larger terracotta Instrument Serif italics. |
-| `share-card.png` | In an overhead comic illustration, four hands tip benchmark bottles inward. Colored streams begin to mingle on the yellow surface around the BenchPoll logo. |
+| `share-card.png` | Four hands hold colorful puzzle pieces around a large, centered black BenchPoll logo on yellow. |
 | `coding-public.png` | Coding’s public benchmark weights and the first five rows of its AI model ranking, shown side by side. |
 | `coding-personal.png` | A guest gives DeepSWE 1.1 more weight. The selected tile and the resulting personal model ranking appear side by side. |
 | `coding-mobile.png` | The same guest draft at phone width, with DeepSWE 1.1 selected and the other coding benchmarks visible in the chart. |

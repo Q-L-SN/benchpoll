@@ -3,8 +3,8 @@ import { sceneSummary, scenePath } from './topics.js';
 export const SITE_TAGLINE = 'Define Super Intelligence, democratically.';
 export const SITE_TITLE = 'BenchPoll - Define Super Intelligence, democratically';
 export const SITE_DESCRIPTION = 'Compare AI models using the benchmarks and weights you choose. Open a model score to see which results were measured and which were estimated.';
-export const SITE_SOCIAL_IMAGE = '/assets/share-cards-20261130-v2/01-comic-ink-20261201.png';
-export const SITE_SOCIAL_IMAGE_ALT = 'Viewed from above, four hands pour colored benchmark liquids that begin to mingle around the BenchPoll logo.';
+export const SITE_SOCIAL_IMAGE = '/assets/benchpoll-social-20261204.png';
+export const SITE_SOCIAL_IMAGE_ALT = 'Four hands hold colorful puzzle pieces around a large, centered black BenchPoll logo on yellow.';
 
 export function topicSearchMetadata(topic, sceneID = null) {
     const scene = (topic.scenes ?? []).find(item => Number(item.ID) === Number(sceneID))

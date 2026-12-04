@@ -1,6 +1,6 @@
 # BenchPoll link previews · 链接预览图
 
-In **01 Comic Ink**, four hands pour benchmark liquids toward the center, where the colors begin to mingle on a flat surface. It is the default image for Open Graph and Twitter cards. The gallery also contains puzzle scenes and three potion memes. All PNGs are 1200 × 630. [Download all thirteen PNGs](BenchPoll-Share-Previews.zip)
+In **01 Comic Ink**, four hands pour benchmark liquids toward the center, where the colors begin to mingle on a flat surface. The current [Open Graph and X preview](../../../public/assets/benchpoll-social-20261204.png) uses the yellow puzzle illustration. The gallery also contains puzzle scenes and three potion memes. All PNGs are 1200 × 630. [Download all thirteen PNGs](BenchPoll-Share-Previews.zip)
 
 ![BenchPoll link previews with a comic mixing scene, illustrated and photographic puzzles, and three potion memes](overview.jpg)
 
@@ -20,4 +20,4 @@ In **01 Comic Ink**, four hands pour benchmark liquids toward the center, where 
 
 The backgrounds use generated artwork. Benchmark names such as HLE, SWE, Arena and GDP bench appear on pieces of different sizes. Smaller pieces may carry a short label or be left blank. The official SVG is placed separately and rendered in black or white based on contrast with each background. [Source backgrounds](../../../design-reference/share-cards-20261130-v2/) · [Official logo](../../../public/assets/benchpoll-logo.svg)
 
-共十三张 1200 × 630 分享图。默认图 01 Comic Ink 以俯视角度画了四只手把不同基准倒向中央，液体在底面轻轻晕开。图库还包括九张基准拼图和三张魔药梗图。官方矢量 Logo 单独叠加，颜色按背景对比度选择。[下载十三张原图](BenchPoll-Share-Previews.zip)
+共十三张 1200 × 630 分享图。备选图 01 Comic Ink 以俯视角度画了四只手把不同基准倒向中央，液体在底面轻轻晕开。图库还包括九张基准拼图和三张魔药梗图。[当前网站分享图](../../../public/assets/benchpoll-social-20261204.png)使用黄色拼图插画。官方矢量 Logo 单独叠加，颜色按背景对比度选择。[下载十三张原图](BenchPoll-Share-Previews.zip)

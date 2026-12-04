@@ -65,8 +65,8 @@ labels = [
 if [card.name[:2] for card in cards] != [f"{n:02d}" for n in range(1, len(labels) + 1)]:
     raise ValueError("Expected thirteen numbered share cards")
 default_card = (media / "share-card.png").read_bytes()
-if not any(card.read_bytes() == default_card for card in cards):
-    raise ValueError("The beta kit share card must match a finished variant")
+if (root / "public/assets/benchpoll-social-si-20261102.png").read_bytes() != default_card:
+    raise ValueError("The beta kit share card must match the website preview")
 
 collection.mkdir(parents=True, exist_ok=True)
 tile_width, tile_height = 576, 302

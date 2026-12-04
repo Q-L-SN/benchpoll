@@ -195,6 +195,9 @@ test('public page templates and the server use the same downloadable social card
     }
     const png = await readFile(new URL(`../public${SITE_SOCIAL_IMAGE}`, import.meta.url));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+    for (const alias of ['benchpoll-social-si-20261102.png', 'beta-20261129/share-card.png']) {
+        assert.deepEqual(await readFile(new URL(`../public/assets/${alias}`, import.meta.url)), png);
+    }
 });
 
 test('real error handler returns crawlable error status rather than redirecting into a soft 404', async t => {

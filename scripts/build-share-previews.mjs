@@ -73,6 +73,18 @@ async function compose({ background, logo, width, height, logoWidth, logoOffsetY
     return { png: canvas.toDataURL('image/png').split(',')[1], color, contrast: Math.max(black, white) };
 }
 
+async function renderCard(page, logo, source, destination, logoWidth, logoOffsetY = 0) {
+    const data = await readFile(source);
+    const background = 'data:image/webp;base64,' + data.toString('base64');
+    const { png, color, contrast } = await page.evaluate(compose, {
+        background, logo, ...size, logoWidth, logoOffsetY
+    });
+    const name = destination.pathname.split('/').pop();
+    assert.ok(contrast >= 4.5, `Inspect wordmark contrast on ${name}: ${contrast.toFixed(2)}`);
+    await writeFile(destination, Buffer.from(png, 'base64'));
+    console.log(`${name}: ${color} wordmark, contrast ${contrast.toFixed(2)}:1`);
+}
+
 export async function buildSharePreviews(browser) {
     const files = (await readdir(sources)).filter(file => file.endsWith('.webp')).sort();
     assert.equal(files.length, 13, 'Expected ten puzzle backgrounds and three potion backgrounds');
@@ -81,19 +93,16 @@ export async function buildSharePreviews(browser) {
     try {
         const logo = await renderWordmark(page);
         for (const file of files) {
-            const data = await readFile(new URL(file, sources));
-            const background = 'data:image/webp;base64,' + data.toString('base64');
             // Give the closest bottle and stream outlines a little room around the mark.
             const comicInk = file === '01-comic-ink-20261201.webp';
-            const logoWidth = comicInk ? 600 : size.logoWidth;
-            const logoOffsetY = comicInk ? -6 : 0;
-            const { png, color, contrast } = await page.evaluate(compose, { background, logo, ...size, logoWidth, logoOffsetY });
-            assert.ok(contrast >= 4.5, `Inspect wordmark contrast on ${file}: ${contrast.toFixed(2)}`);
-            const name = file.replace(/\.webp$/, '.png');
-            await writeFile(new URL(name, output), Buffer.from(png, 'base64'));
-            console.log(`${name}: ${color} wordmark, contrast ${contrast.toFixed(2)}:1`);
+            const destination = new URL(file.replace(/\.webp$/, '.png'), output);
+            await renderCard(page, logo, new URL(file, sources), destination, comicInk ? 600 : size.logoWidth, comicInk ? -6 : 0);
         }
-        await copyFile(new URL(SITE_SOCIAL_IMAGE.slice(1), publicRoot), new URL('assets/beta-20261129/share-card.png', publicRoot));
+        const siteCard = new URL(SITE_SOCIAL_IMAGE.slice(1), publicRoot);
+        await renderCard(page, logo, new URL('../design-reference/share-card-lemon-20261204.webp', import.meta.url), siteCard, 744);
+        // Previously published pages also identify the site card by this stable asset path.
+        await copyFile(siteCard, new URL('assets/benchpoll-social-si-20261102.png', publicRoot));
+        await copyFile(siteCard, new URL('assets/beta-20261129/share-card.png', publicRoot));
     } finally {
         await page.close();
     }
